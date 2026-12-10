@@ -1,69 +1,63 @@
-import Image from "next/image";
+import Link from "next/link";
+import { GROUPS, PAGES } from "@/lib/pages";
+import { SITE } from "@/lib/site";
+import { Hero, Pains, Features, Steps, Faqs, CtaBand, JsonLd, faqSchema, appSchema } from "@/components/Sections";
+
+const FAQS = [
+  { q: "What is contractor quoting software?", a: "It's software that turns your materials, labor and markup into a professional, priced quote that clients can approve and pay a deposit on online." },
+  { q: "Which trades does Quoteasily support?", a: "Electricians, plumbers, HVAC, roofers, builders, remodelers, landscapers, painters, concrete and specialty contractors, plus service and manufacturing businesses." },
+  { q: "Is there a free plan?", a: "Yes. Start free with a monthly quote allowance and no credit card. Upgrade when you need unlimited quotes, payments and team features." },
+  { q: "Do I need to install anything?", a: "No. Quoteasily runs in any browser on phone, tablet or desktop." },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <JsonLd data={appSchema("Quoteasily", "Contractor quoting software for every trade.", SITE.url)} />
+      <JsonLd data={faqSchema(FAQS)} />
+      <Hero
+        eyebrow="Contractor quoting software"
+        h1="Contractor Quoting Software That Wins the Job First"
+        sub="Price the job, send a branded quote, and get it signed with a deposit, all before your competitor calls back."
+        job="remodel"
+      />
+      <Pains
+        title="Slow quotes cost more jobs than high prices"
+        items={[
+          { t: "Evenings lost to paperwork", d: "Quotes typed up at night in spreadsheets and Word templates." },
+          { t: "First quote wins", d: "Homeowners and GCs go with whoever sends a clear price first." },
+          { t: "Margin leaks", d: "Outdated prices and forgotten line items shrink profit on every job." },
+        ]}
+      />
+      <section className="mx-auto max-w-7xl px-5 pb-20">
+        <h2 className="mb-8 font-display text-3xl font-semibold tracking-tight sm:text-4xl">One quoting platform, built for your work</h2>
+        <div className="grid gap-8 md:grid-cols-3">
+          {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (
+            <div key={g} className="rounded-xl border border-line p-6">
+              <h3 className="mb-4 font-display text-lg font-semibold">{GROUPS[g]}</h3>
+              <ul className="flex flex-wrap gap-2">
+                {PAGES.filter((p) => p.group === g).map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/${p.slug}`} className="block rounded-md bg-paper px-3 py-1.5 text-sm text-ink hover:bg-brand-soft hover:text-brand">{p.nav}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+      <Features
+        title="Everything between the site visit and the deposit"
+        items={[
+          { t: "Price book & assemblies", d: "Your materials, labor and markup saved once, reused on every quote." },
+          { t: "Good / better / best options", d: "Let clients choose the tier. Average job value goes up." },
+          { t: "E-signature & deposits", d: "Approve, sign and pay from one link, on any phone." },
+          { t: "Quote to invoice", d: "Approved quotes become invoices with one click." },
+        ]}
+      />
+      <Steps />
+      <Faqs items={FAQS} />
+      <CtaBand title="Quote faster. Win more. Start free today." />
+    </>
   );
 }

@@ -1,0 +1,163 @@
+import Link from "next/link";
+import { getPage, label } from "@/lib/pages";
+import { SITE, type JobKey } from "@/lib/site";
+import { QuoteMockup } from "./QuoteMockup";
+
+type Item = { t: string; d: string };
+
+export function Hero({ eyebrow, h1, sub, job }: { eyebrow: string; h1: string; sub: string; job: JobKey }) {
+  return (
+    <section className="border-b border-line bg-paper">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-12 pb-16 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:py-24">
+        <div>
+          <p className="text-sm font-medium text-brand-dark">{eyebrow}</p>
+          <h1 className="mt-4 font-display text-[40px] leading-[1.06] font-medium tracking-[-0.03em] sm:text-5xl xl:text-[56px]">{h1}</h1>
+          <p className="mt-6 max-w-xl text-lg leading-8 text-muted">{sub}</p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a href={SITE.signupUrl} className="btn-primary">Start free</a>
+            <Link href="/pricing" className="btn-ghost">See pricing</Link>
+          </div>
+        </div>
+        <QuoteMockup job={job} />
+      </div>
+    </section>
+  );
+}
+
+function Heading({ kicker, title }: { kicker: string; title: string }) {
+  return (
+    <div className="mb-10 max-w-2xl">
+      <p className="text-sm font-medium text-brand-dark">{kicker}</p>
+      <h2 className="mt-3 font-display text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{title}</h2>
+    </div>
+  );
+}
+
+export function Pains({ items, title }: { items: Item[]; title: string }) {
+  return (
+    <section className="mx-auto max-w-7xl px-5 py-20 sm:py-24">
+      <Heading kicker="The problem" title={title} />
+      <div className="grid gap-8 md:grid-cols-3">
+        {items.map((p) => (
+          <div key={p.t} className="border-t border-ink pt-5">
+            <h3 className="text-lg font-medium">{p.t}</h3>
+            <p className="mt-2 leading-7 text-muted">{p.d}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Features({ items, title }: { items: Item[]; title: string }) {
+  return (
+    <section className="bg-paper">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <Heading kicker="What you get" title={title} />
+        <dl className="grid gap-x-10 sm:grid-cols-2">
+          {items.map((f) => (
+            <div key={f.t} className="border-t border-line py-6">
+              <dt className="font-medium">{f.t}</dt>
+              <dd className="mt-2 leading-7 text-muted">{f.d}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+const STEPS: Item[] = [
+  { t: "Price it", d: "Pick items from your price book or start from a trade template." },
+  { t: "Send it", d: "Text or email a branded quote link. See the moment it's opened." },
+  { t: "Get the yes", d: "The client signs and pays the deposit online. Turn it into an invoice in one click." },
+];
+
+export function Steps() {
+  return (
+    <section className="mx-auto max-w-7xl px-5 py-20">
+      <Heading kicker="How it works" title="From site visit to signed quote in three steps" />
+      <ol className="grid gap-4 md:grid-cols-3">
+        {STEPS.map((s, i) => (
+          <li key={s.t} className="rounded-xl bg-ink p-6 text-white">
+            <span className="font-mono text-xs text-amber">Step {i + 1}</span>
+            <h3 className="mt-3 text-xl font-medium">{s.t}</h3>
+            <p className="mt-2 text-white/70">{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function Faqs({ items }: { items: { q: string; a: string }[] }) {
+  return (
+    <section className="mx-auto max-w-3xl px-5 py-20">
+      <h2 className="mb-8 text-center font-display text-3xl font-medium tracking-[-0.02em]">Questions, answered</h2>
+      <div className="divide-y divide-line rounded-xl border border-line">
+        {items.map((f) => (
+          <details key={f.q} className="group p-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+              {f.q}
+              <span aria-hidden className="text-xl text-brand transition-transform duration-150 group-open:rotate-45">+</span>
+            </summary>
+            <p className="mt-3 text-muted">{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Related({ slugs }: { slugs: string[] }) {
+  const pages = slugs.map(getPage).filter((p) => p !== undefined);
+  return (
+    <section className="mx-auto max-w-7xl px-5 pb-20">
+      <h2 className="mb-6 font-display text-2xl font-medium">Related solutions</h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {pages.map((p) => (
+          <Link key={p.slug} href={`/${p.slug}`} className="rounded-xl border border-line p-5 transition-colors hover:border-brand">
+            <p className="font-medium">{label(p.keyword)}</p>
+            <p className="mt-1 line-clamp-2 text-sm text-muted">{p.sub}</p>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function CtaBand({ title }: { title: string }) {
+  return (
+    <section className="px-5 pb-20">
+      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-2xl bg-ink px-8 py-12 text-white md:flex-row md:items-center md:px-12">
+        <div>
+          <h2 className="font-display text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{title}</h2>
+          <p className="mt-3 text-white/70">Free plan, no credit card. Send your first quote today</p>
+        </div>
+        <a href={SITE.signupUrl} className="btn bg-white text-ink hover:bg-amber">Start free</a>
+      </div>
+    </section>
+  );
+}
+
+export function JsonLd({ data }: { data: object }) {
+  // Escape "<" so content can't close the script tag
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
+}
+
+export const faqSchema = (faqs: { q: string; a: string }[]) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
+
+export const appSchema = (name: string, description: string, url: string) => ({
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name,
+  description,
+  url,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+});
