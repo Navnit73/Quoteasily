@@ -1,0 +1,120 @@
+# QuoteEasily app (apps/app → app.quoteasily.com)
+
+A phone-first quoting SaaS for contractors: build a quote on site, send it, the customer accepts online. Stack: Next.js 15.5 App Router, React 19, TypeScript strict, MongoDB/Mongoose 9, Auth.js v5 (beta), Zod 4, Tailwind v4, shadcn/ui (Base UI variant), TanStack Query, @react-pdf/renderer, Resend, S3/R2.
+
+Use **pnpm** in this folder (never npm). Run every command from `apps/app/`.
+
+## Commands
+```bash
+pnpm db:dev       # local MongoDB 8.2 on :27017, data in .mongo-data/ (no Atlas/Docker needed)
+pnpm dev          # http://localhost:3001
+pnpm seed         # demo org: demo@quoteasily.com / demo-password (wipes and recreates that org)
+pnpm typecheck && pnpm lint && pnpm test && pnpm build   # all must pass before you call work done
+pnpm e2e          # Playwright smoke test; needs the app running (E2E_BASE_URL=http://localhost:3001)
+pnpm db:indexes   # sync Mongo indexes; run against production after deploys that change models
+```
+`pnpm test` spins up an in-memory MongoDB, using the cached binary pinned by `MONGOMS_VERSION=8.2.6`.
+
+## Architecture (read docs/PLAN.md for the full map)
+- `src/lib/money/`: integer money, the formula parser, and `computeTotals()`
+- `src/lib/validators/`: Zod schemas shared by client forms and server actions
+- `src/lib/constants.ts`: units, trades, roles and statuses. **Must never import mongoose.**
+- `src/models/`: Mongoose schemas. `models/shared.ts` re-exports the constants.
+- `src/server/tenant.ts`: `getTenant()` and `requireRole()`
+- `src/server/repositories/`: all database access, scoped by org
+- `src/server/services/`: business rules (quotes, onboarding)
+- `src/server/action.ts`: the `run()` wrapper, which returns `ActionResult` (`{ok, data}` or `{ok:false, error}`)
+- `src/server/tradePacks.ts`: starter data for the 10 trades
+- `src/app/api/health`: the container healthcheck (public; pings Mongo)
+- `src/app/(app)/`: signed-in pages. `(auth)/`: login and signup. `onboarding/`. `q/[token]/`: the public quote page.
+
+## Invariants (do not break)
+1. **Money is integer minor units** (cents). Rates are basis points (825 = 8.25%). Never store or add floats. Parse input with `toMinor()` and display it with `formatMoney()`.
+2. **One totals function.** `computeTotals()` in `src/lib/money/totals.ts` (server wrapper `totalsFor()`) is the only place totals are calculated. The builder, the server snapshot on save, the public page and the PDF all use it, and a test asserts they agree. Never re-implement the math.
+3. **Tenancy.**
+   - Org id always comes from `getTenant()` (session → membership). Never take it from the request.
+   - Every query goes through a repository that wraps its filter in `scoped(ctx, …)`.
+   - Public access is only by `publicToken` (nanoid 24) through `quotesRepo.byToken()`.
+   - New tenant data needs an `organizationId: orgRef` field and an isolation test in `tests/tenant.test.ts`.
+4. **Mutations are Server Actions** wrapped in `run()`. Call `requireRole()` before writing (viewer < estimator < admin < owner). Validate input with the shared Zod schema. Client-side reads go through Route Handlers plus TanStack Query.
+5. **Plan limits** are enforced on the server only, through `can()` and `limits()` in `src/lib/limits.ts`. The free plan allows 5 quotes a month, enforced in `createQuote()`.
+6. **Quote rules** (see `server/services/quotes.ts`):
+   - Editing the scope or price of a signed quote clears the signature and sets the status back to `sent`.
+   - Every send pushes a version snapshot.
+   - Contractor previews of `/q/[token]` don't count as views.
+   - Drafts return 404 on the public link.
+   - **Optimistic concurrency:** builder saves send `baseRev`, and `saveQuote` only writes when `editRev` still matches (then bumps it). A stale tab or device gets `ConflictError`, and the builder stops autosaving and offers a reload. Only builder saves bump `editRev`, so customer views and accepts never cause conflicts.
+7. All money-related logic needs a Vitest test. Keep business logic out of components.
+
+## Gotchas found the hard way
+- **Never match errors by `constructor.name`.** The production build minifies class names. Give every user-facing error class an explicit `name = "…"` and add it to `EXPECTED` in `server/action.ts`; `run()` returns it as `code`.
+- **Mongoose drops `undefined` keys from `$set`**, so a cleared field would silently keep its old value. Build updates with `setUnset()` (repositories/base.ts), which turns undefined into `$unset`.
+- Autosave retries only on network failures. Validation errors show once and wait for the next edit; conflicts stop autosave.
+- Popups, `navigator.share` and the clipboard must run synchronously inside the tap (iOS Safari blocks them after an `await`). Save afterwards.
+- PDF logos: `logoSrc()` only allows real `/uploads/<org>/logo/…` keys or URLs under `S3_PUBLIC_URL`. Never pass user URLs to react-pdf, which fetches them on the server.
+- Google sign-in never auto-links to an existing password account (email sign-up isn't verified). Users see `/login?error=link`.
+- **Base UI `<Button>` renders `type="button"`.** Inside a `<form>` you must pass `type="submit"` or the form silently won't submit.
+- Use `LinkButton` (`components/ui/link-button.tsx`) for links styled as buttons, not `<Button render={<Link/>}>`.
+- **Importing mongoose into a client component** breaks the build with `Can't resolve 'tls'`. Client code may import from `@/lib/constants` but never from `@/models/*`.
+- **Route files** (`route.ts`) may only export HTTP handlers and config. Put helpers in `src/lib/`.
+- Uncontrolled money and percentage inputs: `MoneyInput` must not re-sync from props while focused, or it overwrites what the user is typing. Keep the `focused` ref.
+- State that should not trigger autosave, such as `status` in `QuoteBuilder`, lives outside the `q` state object.
+- `next.config.ts` sets `turbopack.root` to this folder (the repo root has another lockfile) and lists `@react-pdf/renderer` and `mongoose` under `serverExternalPackages`.
+- react-pdf: built-in Helvetica only. Logos must be PNG or JPG; WebP and HEIC are skipped.
+- Mongoose 9: use `returnDocument: "after"`, not `new: true`.
+- Zod 4: write optional text as `.transform(...).optional()`. The other order makes the key required in the inferred type.
+- Vitest needs `oxc.jsx` automatic (already configured) and aliases `server-only` to `tests/empty.ts`.
+
+## UI rules (flat design system)
+- Tokens in `src/app/globals.css`:
+  - primary `#2563eb`
+  - accent / Send `#f97316`
+  - slate neutrals
+  - dark mode follows the OS
+- 44px minimum tap targets, 8px radius (12px for cards), 1px borders, no gradients or shadows.
+- Mobile-first: bottom tabs on phones, sidebar on desktop. The builder has its own bottom bar.
+- Prefer native `<select>` on forms, for phone pickers.
+- Money uses the `tabular` class. Status chips use `components/quote/StatusBadge`.
+- Every list has an empty state with a call to action.
+- No emoji in the UI.
+
+## Environment
+See `.env.example`. Locally, `.env.local` is enough with only `MONGODB_URI` and `AUTH_SECRET` set.
+- No `RESEND_API_KEY`: emails are written to `.dev-mail/`.
+- No `S3_*`: uploads go to local disk via HMAC-signed URLs (`signUpload` in `lib/storage.ts`). The folder is `UPLOAD_DIR` in production (VPS volume) or `public/uploads/` in dev.
+- The dev email outbox is active only in dev or when `DEV_FALLBACKS=1` (needed for local `next start`). **Never set `DEV_FALLBACKS` in production.**
+- Google login turns on automatically when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set.
+- Rate limiting uses Upstash when `UPSTASH_*` is set, otherwise memory.
+
+## Deployment (VPS with Docker Compose, not Vercel; full runbook in docs/DEPLOY.md)
+- The image is built from `apps/app/Dockerfile` with Next `output: "standalone"`; it runs `node server.js` on port 3000 as a non-root user. The compose stack and Caddy config live in `<repo>/deploy/`.
+- Release: on the server, run `./deploy/deploy.sh`. It pulls, builds, restarts and waits for `GET /api/health`, which returns `{ok}` after a Mongo ping.
+- Roll back: `git checkout <sha> && ./deploy/deploy.sh`.
+- **Build time vs runtime:**
+  - `NEXT_PUBLIC_APP_URL` is a build argument, because Next inlines it.
+  - Everything else is a runtime variable in `deploy/docker-compose.yml`, filled from `deploy/.env`.
+  - Never put secrets in the image or in a committed `.env`/`.env.production`, because standalone output copies those files into the build.
+- **Uploads on the VPS:** `UPLOAD_DIR=/data/uploads`, a named volume shared with Caddy, which serves `/uploads/*`. Files are written through `/api/upload/local` using HMAC-signed, 5-minute URLs. If `S3_*` is set, presigned bucket uploads are used instead. `lib/env.ts` decides which.
+- **MongoDB:** the `mongo` container, reached via `mongodb://…@mongo:27017/quoteeasily?authSource=admin`; never published to the internet. Indexes are created automatically on start (`autoIndex`). Backups come from `deploy/backup.sh` (nightly cron); copy them off the server.
+- Rate limiting is in-memory, which is correct for one container. If you ever scale beyond one app container, set `UPSTASH_*`.
+- **Production environment** (see `deploy/.env.example`):
+  - `AUTH_SECRET`
+  - `AUTH_URL` and `AUTH_COOKIE_DOMAIN=.quoteasily.com`, both derived from the domains
+  - `RESEND_API_KEY` and `EMAIL_FROM` (verified domain)
+  - optional `GOOGLE_*` (redirect URI `https://app.quoteasily.com/api/auth/callback/google`) and `S3_*`
+  - `DEV_FALLBACKS` stays unset.
+- A new runtime variable must be added to `deploy/docker-compose.yml` (`app.environment`), `deploy/.env.example`, and `.env.example` here.
+- The whole subdomain stays noindex (header plus metadata, and Caddy adds it to `/uploads`).
+- CI: `.github/workflows/app-ci.yml` runs typecheck, lint, test and build; `.github/workflows/docker.yml` builds the images.
+
+## Roadmap status
+- **Phase 1 done:** auth, onboarding with trade packs, dashboard, customers, price book with CSV, quote builder, PDF in 3 layouts, send flows, public page with accept and decline.
+- **Next is Phase 2:**
+  - drawn e-signature and a signed-PDF email
+  - Stripe Connect deposits behind a `PaymentProvider` interface
+  - good/better/best options (the `Quote.options` schema already exists)
+  - automated follow-ups and expiry jobs
+  - quote → invoice (the `Invoice` and `Payment` models already exist)
+  - notifications
+- Deferred items and every assumption: `docs/ASSUMPTIONS.md`. Update it when you make a new product decision.
+- Add a `CHANGELOG.md` entry and a "what to test manually" list per phase.
