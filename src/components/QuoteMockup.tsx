@@ -3,6 +3,8 @@ import { JOBS, type JobKey } from "@/lib/site";
 const money = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+const whole = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
 const TIMELINE = [
   ["Sent", "2:02 pm"],
   ["Viewed", "2:09 pm"],
@@ -21,14 +23,16 @@ export function QuoteMockup({ job }: { job: JobKey }) {
     <div aria-hidden className="relative select-none">
       <div className="rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(15,23,41,0.04),0_16px_40px_rgba(15,23,41,0.08)]">
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-5 sm:px-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-ink text-xs font-semibold text-white">RC</span>
-            <div>
-              <p className="text-sm font-medium">Ridgeline Contracting</p>
-              <p className="font-mono text-xs text-muted">Quote Q-1042</p>
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ink text-xs font-semibold text-white">RC</span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">Ridgeline Contracting</p>
+              <p className="font-mono text-xs text-muted">Q-1042<span className="hidden sm:inline"> · valid 30 days</span></p>
             </div>
           </div>
-          <p className="font-mono text-xs text-muted">Valid 30 days</p>
+          <span className="mt-1 shrink-0 rotate-[-6deg] rounded-md border-2 border-[#b7791f] bg-amber-soft px-2 py-0.5 text-xs font-semibold sm:px-3 sm:py-1 sm:text-sm text-[#8a5a00]">
+            Approved
+          </span>
         </div>
 
         <div className="px-5 pt-5 sm:px-8">
@@ -56,7 +60,7 @@ export function QuoteMockup({ job }: { job: JobKey }) {
             </tbody>
           </table>
 
-          <div className="flex items-end justify-between gap-6 py-5">
+          <div className="flex flex-wrap items-end justify-between gap-6 py-5">
             <div className="relative">
               <svg viewBox="0 0 172 48" className="h-11 w-40 text-brand-dark" fill="none">
                 <path
@@ -68,7 +72,7 @@ export function QuoteMockup({ job }: { job: JobKey }) {
             </div>
             <dl className="space-y-1 text-right text-sm">
               <div className="flex justify-end gap-6 text-muted"><dt>Tax 8.25%</dt><dd className="font-mono tabular-nums">{money(tax)}</dd></div>
-              <div className="flex items-baseline justify-end gap-6"><dt className="text-muted">Total</dt><dd className="font-mono text-2xl font-medium tabular-nums">{money(total)}</dd></div>
+              <div className="flex items-baseline justify-end gap-6"><dt className="text-muted">Total</dt><dd className="font-mono text-xl font-medium tabular-nums sm:text-2xl">{money(total)}</dd></div>
             </dl>
           </div>
         </div>
@@ -80,18 +84,14 @@ export function QuoteMockup({ job }: { job: JobKey }) {
               <li key={label} className="flex items-start gap-2">
                 <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${last ? "bg-ok" : "bg-ink/25"}`} />
                 <span>
-                  <span className={`block text-xs font-medium ${last ? "text-ok" : ""}`}>{last ? `${label} ${money(total * 0.3)}` : label}</span>
-                  <span className="font-mono text-xs text-muted">{time}</span>
+                  <span className={`block text-xs font-medium ${last ? "text-ok" : ""}`}>{label}</span>
+                  <span className="font-mono text-xs text-muted">{last ? `${whole(total * 0.3)} · ${time}` : time}</span>
                 </span>
               </li>
             );
           })}
         </ol>
       </div>
-
-      <span className="absolute -top-4 right-6 rotate-[-6deg] rounded-md border-2 border-[#b7791f] bg-amber-soft px-3 py-1 text-sm font-semibold text-[#8a5a00] sm:right-10">
-        Approved
-      </span>
     </div>
   );
 }

@@ -3,7 +3,7 @@
 /* Flat theme: cobalt primary, safety-amber accent, ink text on cool paper */
 @theme {
   --color-ink: #0f1729;
-  --color-muted: #4b5568;
+  --color-muted: #4b5565;
   --color-line: #e3e7ef;
   --color-paper: #f5f7fb;
   --color-brand: #2450f0;
@@ -14,25 +14,21 @@
   --color-ok: #13a36b;
   --color-ok-soft: #e3f6ee;
   --font-sans: var(--font-body);
-  --font-display: var(--font-heading);
+  --font-display: var(--font-body);
+  --font-mono: var(--font-mono-face);
 }
 
 body {
+  overflow-x: clip;
   background: #fff;
   color: var(--color-ink);
 }
 
-/* Concentric arcs behind heroes, like a blueprint */
-.arcs {
-  background-image: repeating-radial-gradient(
-    circle at 50% 110%,
-    transparent 0 79px,
-    var(--color-line) 79px 80px
-  );
-}
-
 @utility btn {
-  @apply inline-flex items-center justify-center rounded-lg px-5 py-3 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  @apply inline-flex items-center justify-center whitespace-nowrap h-12 rounded-lg px-5 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
 }
 @utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
 @utility btn-ghost { @apply btn border border-line bg-white text-ink hover:border-ink; }
+
+/* Lock page scroll while the mobile menu is open */
+body:has(details[data-menu][open]) { overflow: hidden; }

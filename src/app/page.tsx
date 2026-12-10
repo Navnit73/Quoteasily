@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { GROUPS, PAGES } from "@/lib/pages";
 import { SITE } from "@/lib/site";
 import { Hero, Pains, Features, Steps, Faqs, CtaBand, JsonLd, faqSchema, appSchema } from "@/components/Sections";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/", title: "Contractor Quoting Software | Quoteasily" },
+};
 
 const FAQS = [
   { q: "What is contractor quoting software?", a: "It's software that turns your materials, labor and markup into a professional, priced quote that clients can approve and pay a deposit on online." },
@@ -15,6 +21,8 @@ export default function Home() {
     <>
       <JsonLd data={appSchema("Quoteasily", "Contractor quoting software for every trade.", SITE.url)} />
       <JsonLd data={faqSchema(FAQS)} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: SITE.name, url: SITE.url, logo: `${SITE.url}/logo.png` }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE.url }} />
       <Hero
         eyebrow="Contractor quoting software"
         h1="Contractor Quoting Software That Wins the Job First"
@@ -29,16 +37,17 @@ export default function Home() {
           { t: "Margin leaks", d: "Outdated prices and forgotten line items shrink profit on every job." },
         ]}
       />
-      <section className="mx-auto max-w-7xl px-5 pb-20">
-        <h2 className="mb-8 font-display text-3xl font-semibold tracking-tight sm:text-4xl">One quoting platform, built for your work</h2>
-        <div className="grid gap-8 md:grid-cols-3">
+      <section className="mx-auto max-w-7xl px-5 pb-16 sm:pb-24">
+        <p className="text-sm font-medium text-brand-dark">Who it&rsquo;s for</p>
+        <h2 className="mt-3 mb-8 max-w-2xl font-display text-[28px] leading-tight font-medium sm:mb-10 tracking-[-0.02em] sm:text-4xl">One quoting tool, set up for the way your trade prices work</h2>
+        <div className="grid gap-6 md:grid-cols-3">
           {(Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => (
-            <div key={g} className="rounded-xl border border-line p-6">
-              <h3 className="mb-4 font-display text-lg font-semibold">{GROUPS[g]}</h3>
+            <div key={g} className="rounded-2xl border border-line p-5 sm:p-6">
+              <h3 className="mb-4 font-medium">{GROUPS[g]}</h3>
               <ul className="flex flex-wrap gap-2">
                 {PAGES.filter((p) => p.group === g).map((p) => (
                   <li key={p.slug}>
-                    <Link href={`/${p.slug}`} className="block rounded-md bg-paper px-3 py-1.5 text-sm text-ink hover:bg-brand-soft hover:text-brand">{p.nav}</Link>
+                    <Link href={`/${p.slug}`} className="block rounded-md border border-line px-3 py-1.5 text-sm text-ink transition-colors duration-150 hover:border-brand hover:text-brand-dark">{p.nav}</Link>
                   </li>
                 ))}
               </ul>

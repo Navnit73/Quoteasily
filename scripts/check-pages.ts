@@ -9,7 +9,7 @@ assert.equal(slugs.size, PAGES.length, "duplicate slug");
 assert.equal(new Set(PAGES.map((p) => p.keyword)).size, PAGES.length, "two pages target the same keyword");
 for (const p of PAGES) {
   for (const r of p.related) assert.ok(slugs.has(r) && r !== p.slug, `${p.slug}: bad related link ${r}`);
-  assert.ok(p.title.length <= 62, `${p.slug}: title ${p.title.length} chars`);
+  assert.ok(p.title.length <= 60, `${p.slug}: title ${p.title.length} chars`);
   assert.ok(p.description.length <= 160, `${p.slug}: description ${p.description.length} chars`);
 }
 console.log(`ok: ${PAGES.length} keyword pages + ${CORE_PAGES} core = ${PAGES.length + CORE_PAGES}`);

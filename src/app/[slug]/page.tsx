@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PAGES, getPage, label } from "@/lib/pages";
+import { PAGES, getPage, label, pageTitle } from "@/lib/pages";
 import { SITE } from "@/lib/site";
-import { Hero, Pains, Features, Steps, Faqs, Related, CtaBand, JsonLd, faqSchema, appSchema } from "@/components/Sections";
+import { Hero, Pains, Features, Steps, Faqs, Related, CtaBand, JsonLd, faqSchema, appSchema, breadcrumbSchema } from "@/components/Sections";
 
 
 export function generateStaticParams() {
@@ -12,11 +12,12 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
   const page = getPage((await params).slug);
   if (!page) return {};
+  const title = pageTitle(page.title);
   return {
-    title: page.title,
+    title: { absolute: title },
     description: page.description,
     alternates: { canonical: `/${page.slug}` },
-    openGraph: { title: page.title, description: page.description, url: `/${page.slug}` },
+    openGraph: { title, description: page.description, url: `/${page.slug}`, type: "website", siteName: SITE.name },
   };
 }
 
@@ -29,6 +30,7 @@ export default async function LandingPage({ params }: PageProps<"/[slug]">) {
     <>
       <JsonLd data={appSchema(`Quoteasily: ${kw}`, page.description, `${SITE.url}/${page.slug}`)} />
       <JsonLd data={faqSchema(page.faqs)} />
+      <JsonLd data={breadcrumbSchema([[kw, `/${page.slug}`]])} />
       <Hero eyebrow={kw} h1={page.h1} sub={page.sub} job={page.job} />
       <Pains items={page.pains} title="What's costing you jobs right now" />
       <Features items={page.features} title={`Everything you need in ${page.keyword}`} />

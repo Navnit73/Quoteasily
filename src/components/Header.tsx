@@ -12,8 +12,8 @@ const groups = (Object.keys(GROUPS) as (keyof typeof GROUPS)[]).map((g) => ({
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-8 px-5">
+    <header className="sticky top-0 z-40 border-b border-line bg-white">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-5 lg:gap-12">
         <Logo />
         <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
           {groups.map((g) => (
@@ -22,7 +22,7 @@ export function Header() {
                 {g.label}
                 <span aria-hidden className="ml-1 text-muted">▾</span>
               </button>
-              <div className="invisible absolute left-0 top-full pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              <div className="invisible absolute left-0 top-full pt-2 opacity-0 transition-opacity duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                 <ul className={`grid gap-x-4 rounded-xl border border-line bg-white p-3 ${g.pages.length > 12 ? "w-[34rem] grid-cols-2" : "w-64"}`}>
                   {g.pages.map((p) => (
                     <li key={p.slug}>
@@ -39,8 +39,9 @@ export function Header() {
         </nav>
         <div className="ml-auto hidden items-center gap-3 lg:flex">
           <a href={SITE.loginUrl} className="px-3 py-2 text-[15px] font-medium">Log in</a>
-          <a href={SITE.signupUrl} className="btn-primary py-2.5">Start free</a>
+          <a href={SITE.signupUrl} className="btn-primary h-9 px-4 text-sm">Start free</a>
         </div>
+        <a href={SITE.signupUrl} className="btn-primary ml-auto h-10 px-3 text-sm sm:px-4 lg:hidden">Start free</a>
         <MobileMenu groups={groups.map((g) => ({ label: g.label, links: g.pages.map((p) => [p.slug, p.nav] as const) }))} />
       </div>
     </header>

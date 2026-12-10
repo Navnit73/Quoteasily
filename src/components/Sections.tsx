@@ -8,14 +8,14 @@ type Item = { t: string; d: string };
 export function Hero({ eyebrow, h1, sub, job }: { eyebrow: string; h1: string; sub: string; job: JobKey }) {
   return (
     <section className="border-b border-line bg-paper">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pt-12 pb-16 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:py-24">
+      <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 px-5 pt-12 pb-16 sm:pt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16 lg:py-24">
         <div>
           <p className="text-sm font-medium text-brand-dark">{eyebrow}</p>
-          <h1 className="mt-4 font-display text-[40px] leading-[1.06] font-medium tracking-[-0.03em] sm:text-5xl xl:text-[56px]">{h1}</h1>
-          <p className="mt-6 max-w-xl text-lg leading-8 text-muted">{sub}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a href={SITE.signupUrl} className="btn-primary">Start free</a>
-            <Link href="/pricing" className="btn-ghost">See pricing</Link>
+          <h1 className="mt-4 font-display text-4xl leading-[1.08] font-medium tracking-[-0.03em] sm:text-5xl xl:text-[56px]">{h1}</h1>
+          <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:mt-6 sm:text-lg sm:leading-8">{sub}</p>
+          <div className="mt-8 flex gap-3">
+            <a href={SITE.signupUrl} className="btn-primary flex-1 sm:flex-none">Start free</a>
+            <Link href="/pricing" className="btn-ghost flex-1 sm:flex-none">See pricing</Link>
           </div>
         </div>
         <QuoteMockup job={job} />
@@ -26,16 +26,16 @@ export function Hero({ eyebrow, h1, sub, job }: { eyebrow: string; h1: string; s
 
 function Heading({ kicker, title }: { kicker: string; title: string }) {
   return (
-    <div className="mb-10 max-w-2xl">
+    <div className="mb-8 max-w-2xl sm:mb-10">
       <p className="text-sm font-medium text-brand-dark">{kicker}</p>
-      <h2 className="mt-3 font-display text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{title}</h2>
+      <h2 className="mt-3 font-display text-[28px] leading-tight font-medium tracking-[-0.02em] sm:text-4xl">{title}</h2>
     </div>
   );
 }
 
 export function Pains({ items, title }: { items: Item[]; title: string }) {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-20 sm:py-24">
+    <section className="mx-auto max-w-7xl px-5 py-16 sm:py-24">
       <Heading kicker="The problem" title={title} />
       <div className="grid gap-8 md:grid-cols-3">
         {items.map((p) => (
@@ -52,7 +52,7 @@ export function Pains({ items, title }: { items: Item[]; title: string }) {
 export function Features({ items, title }: { items: Item[]; title: string }) {
   return (
     <section className="bg-paper">
-      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="mx-auto grid max-w-7xl gap-6 px-5 py-16 sm:py-24 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-12">
         <Heading kicker="What you get" title={title} />
         <dl className="grid gap-x-10 sm:grid-cols-2">
           {items.map((f) => (
@@ -75,7 +75,7 @@ const STEPS: Item[] = [
 
 export function Steps() {
   return (
-    <section className="mx-auto max-w-7xl px-5 py-20">
+    <section className="mx-auto max-w-7xl px-5 py-16 sm:py-24">
       <Heading kicker="How it works" title="From site visit to signed quote in three steps" />
       <ol className="grid gap-4 md:grid-cols-3">
         {STEPS.map((s, i) => (
@@ -92,12 +92,12 @@ export function Steps() {
 
 export function Faqs({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <section className="mx-auto max-w-3xl px-5 py-20">
+    <section className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
       <h2 className="mb-8 text-center font-display text-3xl font-medium tracking-[-0.02em]">Questions, answered</h2>
       <div className="divide-y divide-line rounded-xl border border-line">
         {items.map((f) => (
           <details key={f.q} className="group p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium [&::-webkit-details-marker]:hidden">
               {f.q}
               <span aria-hidden className="text-xl text-brand transition-transform duration-150 group-open:rotate-45">+</span>
             </summary>
@@ -129,12 +129,12 @@ export function Related({ slugs }: { slugs: string[] }) {
 export function CtaBand({ title }: { title: string }) {
   return (
     <section className="px-5 pb-20">
-      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-2xl bg-ink px-8 py-12 text-white md:flex-row md:items-center md:px-12">
+      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 rounded-2xl bg-ink px-6 py-10 text-white sm:px-8 sm:py-12 md:flex-row md:items-center md:px-12">
         <div>
-          <h2 className="font-display text-3xl font-medium tracking-[-0.02em] sm:text-4xl">{title}</h2>
+          <h2 className="font-display text-[28px] leading-tight font-medium tracking-[-0.02em] sm:text-4xl">{title}</h2>
           <p className="mt-3 text-white/70">Free plan, no credit card. Send your first quote today</p>
         </div>
-        <a href={SITE.signupUrl} className="btn bg-white text-ink hover:bg-amber">Start free</a>
+        <a href={SITE.signupUrl} className="btn w-full bg-white text-ink hover:bg-amber sm:w-auto">Start free</a>
       </div>
     </section>
   );
@@ -149,6 +149,17 @@ export const faqSchema = (faqs: { q: string; a: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
+
+export const breadcrumbSchema = (trail: [string, string][]) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [["Home", "/"] as [string, string], ...trail].map(([name, path], i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name,
+    item: `${SITE.url}${path === "/" ? "" : path}`,
+  })),
 });
 
 export const appSchema = (name: string, description: string, url: string) => ({

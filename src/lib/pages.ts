@@ -45,12 +45,12 @@ export const PAGES: LandingPage[] = [
     ],
     features: [
       { t: "Saved price book", d: "Your materials, labor rates and markups ready to drop into any quote." },
-      { t: "Good / better / best", d: "Offer three options on one quote and let the client pick, which raises average job value." },
+      { t: "Good / better / best", d: "Offer three options on one quote and let the client pick. Clients often choose the middle or top option." },
       { t: "E-signature & deposits", d: "Clients sign and pay the deposit from the same link. No printing, no chasing." },
       { t: "Automatic follow-ups", d: "Polite reminders go out when a quote is viewed but not approved." },
     ],
     faqs: [
-      { q: "How fast can I send my first quote?", a: "Most contractors send a first quote within 15 minutes of signing up, using a starter price book for their trade." },
+      { q: "How fast can I send my first quote?", a: "Each trade has a starter price book, so you can send a first quote without building a price list from scratch." },
       { q: "Does it work on my phone?", a: "Yes. Quoteasily works in any mobile browser, so you can quote on site and send before you leave." },
       { q: "Can clients pay a deposit?", a: "Yes. Add a fixed or percentage deposit and the client pays by card or bank transfer when they approve." },
     ],
@@ -90,7 +90,7 @@ export const PAGES: LandingPage[] = [
     keyword: "hvac quoting software",
     group: "trade",
     nav: "HVAC",
-    title: "HVAC Quoting Software: Equipment Options and Maintenance Plans",
+    title: "HVAC Quoting Software With Tiered Options and Plans",
     description:
       "HVAC quoting software for installs and replacements. Offer good/better/best equipment, add maintenance plans and let homeowners approve online.",
     h1: "HVAC Quoting Software That Sells the Better System",
@@ -195,7 +195,7 @@ export const PAGES: LandingPage[] = [
       { t: "Maintenance plans", d: "Quote weekly or seasonal service as a recurring plan." },
     ],
     faqs: [
-      { q: "Is it good for landscape contractors doing hardscape?", a: "Yes. Patios, walls and drainage are priced by area or length with base materials included." },
+      { q: "Does it handle hardscape as well as planting?", a: "Yes. Patios, walls and drainage are priced by area or length with base materials included." },
       { q: "Can I quote seasonal maintenance?", a: "Yes. Recurring plans renew automatically with a reminder to the client." },
       { q: "Can I show design options?", a: "Yes. Offer two or three design packages on one quote." },
     ],
@@ -282,7 +282,7 @@ export const PAGES: LandingPage[] = [
       { t: "Progress payment schedule", d: "Link payment claims to each stage of the quote." },
     ],
     faqs: [
-      { q: "Is there a quoting app for builders on site?", a: "Yes. Quoteasily runs in your phone's browser, so you can price variations on site." },
+      { q: "Can I price variations on site?", a: "Yes. Quoteasily runs in your phone's browser, so you can price variations on site." },
       { q: "Can I add subcontractor quotes?", a: "Yes. Add sub quotes as line items and apply your markup." },
       { q: "How do variations work?", a: "Create a variation linked to the original quote; the client signs it before work begins." },
     ],
@@ -369,7 +369,7 @@ export const PAGES: LandingPage[] = [
       { t: "Bid summaries", d: "Material, labor, overhead and profit broken out clearly." },
     ],
     faqs: [
-      { q: "Is this the best electrical estimating software for a small contractor?", a: "It's built for shops of 1–20 people who want accurate bids without enterprise complexity or pricing." },
+      { q: "Is it a good fit for a small electrical shop?", a: "Yes. It's built for shops of 1–20 people who want accurate bids without enterprise complexity or pricing." },
       { q: "Can I do residential and commercial?", a: "Yes. Use separate templates for residential service and commercial bids." },
       { q: "Does it include takeoff from drawings?", a: "You enter counts from your plans; we focus on fast, accurate pricing. See our takeoff page for details." },
     ],
@@ -380,7 +380,7 @@ export const PAGES: LandingPage[] = [
     keyword: "plumbing estimating software",
     group: "trade",
     nav: "Plumbing estimating",
-    title: "Plumbing Estimating Software for Repipes and New Construction",
+    title: "Plumbing Estimating Software for Repipes and New Builds",
     description:
       "Plumbing estimating software for repipes, remodels and new construction. Fixture counts, pipe runs and labor priced in one estimate.",
     h1: "Plumbing Estimating Software for Repipes and New Construction",
@@ -456,7 +456,7 @@ export const PAGES: LandingPage[] = [
       { t: "Owner-ready proposal", d: "Clean proposal with scope, exclusions and schedule." },
     ],
     faqs: [
-      { q: "What is the best estimating software for general contractors?", a: "The one your team will actually use. Quoteasily focuses on fast, clear estimates for small and mid-size GCs." },
+      { q: "Is it built for small or large general contractors?", a: "Small and mid-size GCs. If you need enterprise scheduling and accounting in one system, a larger platform may suit you better." },
       { q: "Can I compare sub bids?", a: "Yes. Enter multiple bids per division and pick the one to carry." },
       { q: "Does it support cost codes?", a: "Yes. Use CSI divisions or your own codes." },
     ],
@@ -485,7 +485,7 @@ export const PAGES: LandingPage[] = [
       { t: "Online deposits", d: "Collect the deposit by card when they sign." },
     ],
     faqs: [
-      { q: "What is the best residential estimating software?", a: "For small residential contractors, the best tool is one that's quick to learn and looks professional to homeowners. That's what we built." },
+      { q: "Who is it built for?", a: "Small residential contractors who want estimates that are quick to build and easy for homeowners to read." },
       { q: "Does it work for residential construction?", a: "Yes. From repairs to additions and new homes." },
       { q: "Can I brand my estimates?", a: "Yes. Add your logo, colors and terms." },
     ],
@@ -516,7 +516,7 @@ export const PAGES: LandingPage[] = [
     faqs: [
       { q: "Which trades does this support?", a: "Any trade. You define the units, assemblies and price book." },
       { q: "Can I bid to general contractors?", a: "Yes. Send itemized bids with clear scope and exclusions." },
-      { q: "Is there a template for my trade?", a: "Start from a close template and adjust; most teams are set up in an afternoon." },
+      { q: "Is there a template for my trade?", a: "Start from the closest template and adjust the units, assemblies and prices to match how you work." },
     ],
     related: ["estimating-software-for-small-contractors", "electrical-estimating-software", "concrete-estimating-software", "construction-bid-estimating-software"],
   },
@@ -546,7 +546,7 @@ export const PAGES: LandingPage[] = [
     ],
     faqs: [
       { q: "What's the difference between an estimate and a quote?", a: "The estimate is your internal cost build-up; the quote is the client-facing price. Quoteasily keeps both linked." },
-      { q: "Is it a good contractor estimate program for a small team?", a: "Yes. It's built for teams of 1–50 and is quick to set up." },
+      { q: "Does it work for a small team?", a: "Yes. It's built for teams of 1–50, with roles so estimators and office staff see what they need." },
       { q: "Can I import my existing prices?", a: "Yes. Import a CSV of materials and labor rates." },
     ],
     related: ["construction-estimating-software", "estimating-software-for-small-contractors", "quoting-software-for-contractors", "construction-cost-estimating-software"],
@@ -576,7 +576,7 @@ export const PAGES: LandingPage[] = [
     faqs: [
       { q: "Which construction estimating programs is this an alternative to?", a: "It's a simpler alternative to heavy desktop estimating programs and spreadsheets for small and mid-size contractors." },
       { q: "Does it work online?", a: "Yes. It's fully online, with no installs, on any device." },
-      { q: "How long does setup take?", a: "Most teams import prices and send their first estimate the same day." },
+      { q: "How long does setup take?", a: "Import your materials and labor rates from a CSV and start estimating straight away." },
     ],
     related: ["contractor-estimating-software", "construction-estimating-software-for-small-business", "online-construction-estimating-software", "best-construction-estimating-app"],
   },
@@ -632,7 +632,7 @@ export const PAGES: LandingPage[] = [
       { t: "Payment schedule", d: "Deposit and progress payments laid out on the quote." },
     ],
     faqs: [
-      { q: "Is this construction quotation software or estimating software?", a: "Both. Estimate your costs, then send a client quotation from the same job." },
+      { q: "Does it do estimating as well as quotes?", a: "Both. Estimate your costs, then send a client quotation from the same job." },
       { q: "Can I set quote expiry dates?", a: "Yes. Quotes expire automatically and clients are reminded beforehand." },
       { q: "Can clients request changes?", a: "Yes. Clients can comment and you can resend a revised version." },
     ],
@@ -692,7 +692,7 @@ export const PAGES: LandingPage[] = [
     faqs: [
       { q: "Does Quoteasily do on-screen takeoff?", a: "Not yet. Measure in your current tool and import quantities. We handle pricing, quoting and approval." },
       { q: "What formats can I import?", a: "CSV and pasted tables from most takeoff and spreadsheet tools." },
-      { q: "Is it good for construction takeoff and estimating together?", a: "Yes, as the estimating and quoting half of your workflow." },
+      { q: "Do I still need a separate takeoff tool?", a: "For measuring from drawings, yes. Quoteasily takes over once you have quantities: pricing, quoting and approval." },
     ],
     related: ["construction-bid-estimating-software", "electrical-estimating-software", "construction-cost-estimating-software", "contractor-estimating-software"],
   },
@@ -721,7 +721,7 @@ export const PAGES: LandingPage[] = [
     faqs: [
       { q: "What's the difference between markup and margin?", a: "Markup is added to cost; margin is the share of price that's profit. A 25% markup is only a 20% margin, and Quoteasily shows both." },
       { q: "Can I set overhead per job?", a: "Yes. Apply overhead as a percentage or fixed amount." },
-      { q: "Is this the best construction cost estimating software for small firms?", a: "It's built specifically for small and mid-size contractors who need clear costs without complexity." },
+      { q: "Is it suited to small firms?", a: "Yes. It's built for small and mid-size contractors who need clear costs without complexity." },
     ],
     related: ["construction-estimating-software", "contractor-estimating-software", "home-builder-estimating-software", "concrete-estimating-software"],
   },
@@ -777,8 +777,8 @@ export const PAGES: LandingPage[] = [
       { t: "Affordable plans", d: "Start free, upgrade when it pays for itself." },
     ],
     faqs: [
-      { q: "What's the best estimating software for small contractors?", a: "One that's quick to learn, affordable and actually helps you win jobs. That's the brief we built to." },
-      { q: "Can I use it alone?", a: "Yes. Most users start solo and add crew later." },
+      { q: "How long does it take to learn?", a: "If you can fill in a spreadsheet, you can build an estimate. Trade starter kits cover the common items." },
+      { q: "Can I use it alone?", a: "Yes. Start on your own and add crew when you hire." },
       { q: "Is there a contract?", a: "No. Plans are month-to-month and you can cancel anytime." },
     ],
     related: ["construction-estimating-software-for-small-business", "specialty-contractor-estimating-software", "quoting-software-for-small-business", "contractor-estimating-software"],
@@ -866,7 +866,7 @@ export const PAGES: LandingPage[] = [
       { t: "Free plan", d: "Start free and upgrade only when you need more." },
     ],
     faqs: [
-      { q: "Is this quotation software only for contractors?", a: "It's built with trades in mind but works for any small business that sends quotes." },
+      { q: "Is it only for contractors?", a: "It's built with trades in mind but works for any small business that sends quotes." },
       { q: "Is there a free version?", a: "Yes. The free plan includes a set number of quotes each month." },
       { q: "Can I add my own tax rates?", a: "Yes. Set default and per-item tax rates." },
     ],
@@ -896,7 +896,7 @@ export const PAGES: LandingPage[] = [
     ],
     faqs: [
       { q: "Does the AI set my prices?", a: "No. It drafts line items from your own price book; you stay in control of every number." },
-      { q: "Is automated quoting safe for big jobs?", a: "Every draft is reviewed by you before sending, so it's as safe as your own quote." },
+      { q: "Is it safe to use on big jobs?", a: "Every draft is reviewed by you before sending, so it's as safe as your own quote." },
       { q: "What languages does it understand?", a: "Job notes in English work best today." },
     ],
     related: ["quote-and-invoice-software", "quote-management-software", "quoting-software-for-contractors", "sales-quoting-software"],
@@ -924,7 +924,7 @@ export const PAGES: LandingPage[] = [
       { t: "Pipeline value", d: "Total value of quotes pending and won this month." },
     ],
     faqs: [
-      { q: "Is this quotation management software or a CRM?", a: "It focuses on quotes. For simple client tracking with quoting, see our CRM with quoting page." },
+      { q: "Is this a CRM?", a: "It focuses on quotes. For simple client tracking with quoting, see our CRM with quoting page." },
       { q: "Can my team share one pipeline?", a: "Yes. Filter by team member or see everything." },
       { q: "Can I export reports?", a: "Yes. Export pipeline and win-rate data to CSV." },
     ],
@@ -953,9 +953,9 @@ export const PAGES: LandingPage[] = [
       { t: "No install", d: "Runs in the browser; add to home screen in one tap." },
     ],
     faqs: [
-      { q: "Is it a quoting app for builders too?", a: "Yes. Builders use it for variations and small jobs on site." },
+      { q: "Do builders use it too?", a: "Yes. Builders use it for variations and small jobs on site." },
       { q: "iPhone or Android?", a: "Both. It works in any modern mobile browser." },
-      { q: "Is there a free quoting app plan?", a: "Yes. The free plan is enough to try it on real jobs." },
+      { q: "Is there a free plan?", a: "Yes. The free plan is enough to try it on real jobs." },
     ],
     related: ["best-construction-estimating-app", "builders-quoting-software", "free-quoting-software", "quoting-software-for-contractors"],
   },
@@ -1011,7 +1011,7 @@ export const PAGES: LandingPage[] = [
       { t: "RFQ tracking", d: "Track every RFQ from received to won." },
     ],
     faqs: [
-      { q: "Is this quotation software for manufacturing or CPQ?", a: "It's a lightweight manufacturing quoting tool. If you need product configuration rules, see our CPQ page." },
+      { q: "How is this different from CPQ software?", a: "It's a lightweight manufacturing quoting tool. If you need product configuration rules, see our CPQ page." },
       { q: "Can I attach drawings?", a: "Yes. Attach part drawings and specs to each quote." },
       { q: "Does it handle material price changes?", a: "Yes. Update material costs and new quotes use them immediately." },
     ],
@@ -1040,7 +1040,7 @@ export const PAGES: LandingPage[] = [
       { t: "E-signature", d: "Clients sign online; the deal closes faster." },
     ],
     faqs: [
-      { q: "Is this sales quotation software for B2B?", a: "Yes. It works for B2B services and product sales." },
+      { q: "Does it work for B2B sales?", a: "Yes. It works for B2B services and product sales." },
       { q: "Can managers approve discounts?", a: "Yes. Approval requests go to the manager with one-click approve." },
       { q: "Does it replace a CRM?", a: "It focuses on quoting; see our CRM with quoting page for light client tracking." },
     ],
@@ -1055,7 +1055,7 @@ export const PAGES: LandingPage[] = [
     description:
       "Simple CPQ software for small and mid-size teams. Configure options, price with rules and send quotes without an enterprise rollout.",
     h1: "CPQ Software Without the Enterprise Rollout",
-    sub: "Configure options, apply pricing rules and send accurate quotes in days, not a six-month implementation.",
+    sub: "Configure options, apply pricing rules and send accurate quotes without a long implementation project.",
     job: "sales",
     pains: [
       { t: "Enterprise CPQ is heavy", d: "Long implementations and consultants for basic quoting." },
@@ -1066,11 +1066,11 @@ export const PAGES: LandingPage[] = [
       { t: "Product options", d: "Define options and add-ons for each product." },
       { t: "Pricing rules", d: "Volume tiers, bundles and discounts applied automatically." },
       { t: "Guided quoting", d: "Reps pick options step by step; totals update live." },
-      { t: "Fast setup", d: "Most teams are live in a week." },
+      { t: "No consultants needed", d: "Set up products, options and rules yourself from a simple editor." },
     ],
     faqs: [
       { q: "What does CPQ stand for?", a: "Configure, Price, Quote: choosing product options, pricing them correctly and producing the quote." },
-      { q: "Is this CPQ for manufacturing?", a: "It works for simpler manufacturing and service catalogs. Highly complex engineering rules may need a specialist tool." },
+      { q: "Can it handle complex manufacturing rules?", a: "It works for simpler manufacturing and service catalogs. Highly complex engineering rules may need a specialist tool." },
       { q: "Does it integrate with my CRM?", a: "CSV export is available today; CRM integrations are on the roadmap." },
     ],
     related: ["sales-quoting-software", "manufacturing-quoting-software", "crm-with-quoting", "quote-management-software"],
@@ -1098,7 +1098,7 @@ export const PAGES: LandingPage[] = [
       { t: "Follow-up tasks", d: "Reminders so no lead goes cold." },
     ],
     faqs: [
-      { q: "Is this a CRM quotation tool or a full CRM?", a: "It's a lightweight CRM focused on leads, quotes and follow-up for small businesses." },
+      { q: "Is this a full CRM?", a: "It's a lightweight CRM focused on leads, quotes and follow-up for small businesses." },
       { q: "Can I import my contacts?", a: "Yes. Import clients from CSV." },
       { q: "Does it replace my CRM?", a: "For many small trades businesses, yes. Larger sales teams may keep their CRM and use Quoteasily for quotes." },
     ],
@@ -1127,8 +1127,8 @@ export const PAGES: LandingPage[] = [
       { t: "Upgrade anytime", d: "Unlock unlimited quotes and team features when ready." },
     ],
     faqs: [
-      { q: "Is the quoting software really free?", a: "Yes. The free plan has a monthly quote limit and no time limit or credit card." },
-      { q: "Is there a free quotation app for my phone?", a: "Yes. Quoteasily works in your phone's browser on the free plan." },
+      { q: "Is it really free?", a: "Yes. The free plan has a monthly quote limit and no time limit or credit card." },
+      { q: "Does the free plan work on my phone?", a: "Yes. Quoteasily works in your phone's browser on the free plan." },
       { q: "What do paid plans add?", a: "Unlimited quotes, online payments, team members and advanced reporting. See pricing." },
     ],
     related: ["quoting-software-for-small-business", "quoting-app", "construction-estimating-software-for-small-business", "quote-and-invoice-software"],
@@ -1140,3 +1140,6 @@ export const getPage = (slug: string) => PAGES.find((p) => p.slug === slug);
 // Sentence-case a keyword for display, keeping acronyms upper-case
 export const label = (k: string) =>
   k.replace(/^\w/, (c) => c.toUpperCase()).replace(/\b(hvac|ai|cpq|crm)\b/gi, (s) => s.toUpperCase());
+
+// Append the brand only when the full title still fits in ~60 characters
+export const pageTitle = (t: string) => (t.length + 13 <= 60 ? `${t} | Quoteasily` : t);
