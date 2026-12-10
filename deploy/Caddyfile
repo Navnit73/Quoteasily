@@ -1,0 +1,28 @@
+# Caddy gets and renews Let's Encrypt certificates automatically for every site below.
+{
+	email {$ACME_EMAIL}
+}
+
+{$MARKETING_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+
+www.{$MARKETING_DOMAIN} {
+	redir https://{$MARKETING_DOMAIN}{uri} permanent
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	# Logos and job photos written by the app to the shared uploads volume.
+	handle_path /uploads/* {
+		root * /srv/uploads
+		header X-Content-Type-Options nosniff
+		header Cache-Control "public, max-age=31536000, immutable"
+		header X-Robots-Tag "noindex"
+		file_server
+	}
+
+	reverse_proxy app:3000
+}
