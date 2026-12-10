@@ -1,0 +1,218 @@
+"use client";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { DndContext, PointerSensor, TouchSensor, KeyboardSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { ArrowDown, ArrowLeft, ArrowUp, Copy, Eye, MoreVertical, Plus, Send, Trash2, ExternalLink, CloudOff, Check, Loader2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { StatusBadge } from "./StatusBadge";
+import { LineItemRow } from "./LineItemRow";
+import { AddItemSheet } from "./AddItemSheet";
+import { CustomerPicker } from "./CustomerPicker";
+import { TotalsBar } from "./TotalsBar";
+import { SendSheet } from "./SendSheet";
+import { currencySymbol } from "@/components/MoneyInput";
+import { computeTotals, lineTotal } from "@/lib/money/totals";
+import { formatMoney } from "@/lib/money";
+import { saveQuoteAction, duplicateQuoteAction, deleteQuoteAction } from "@/app/(app)/quotes/actions";
+import type { QuoteStatus } from "@/lib/constants";
+import { newId, type BCustomer, type BLine, type BOrg, type BQuote } from "./types";
+
+type SaveState = "saved" | "saving" | "dirty" | "error" | "invalid" | "conflict";
+
+const payload = (q: BQuote) => ({
+  title: q.title, customerId: q.customerId, jobAddress: q.jobAddress, sections: q.sections, discount: q.discount, deposit: q.deposit, taxRateBps: q.taxRateBps,
+  validUntil: q.validUntil, intro: q.intro, terms: q.terms, customerNotes: q.customerNotes, internalNotes: q.internalNotes, layout: q.layout,
+});
+
+export function QuoteBuilder({ initial, org, initialCustomer, publicUrl }: { initial: BQuote; org: BOrg; initialCustomer: BCustomer; publicUrl: string }) {
+  const router = useRouter();
+  const [q, setQ] = useState(initial);
+  const [customer, setCustomer] = useState(initialCustomer);
+  const [status, setStatus] = useState(initial.status); // kept apart from q so status changes never trigger autosave
+  const [save, setSave] = useState<SaveState>("saved");
+  const [adding, setAdding] = useState<number | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [, startNav] = useTransition();
+
+  const m = useCallback((n: number) => formatMoney(n, org.currency, org.locale), [org.currency, org.locale]);
+  const sym = currencySymbol(org.currency, org.locale);
+  const totals = useMemo(() => computeTotals(q), [q]);
+
+  // ---------- autosave ----------
+  const rev = useRef(initial.editRev), blocked = useRef(false), latest = useRef(q), timer = useRef<ReturnType<typeof setTimeout>>(undefined), inflight = useRef<Promise<boolean> | null>(null), dirty = useRef(false), first = useRef(true);
+  latest.current = q;
+
+  const doSave = useCallback(async (): Promise<boolean> => {
+    if (inflight.current) await inflight.current;
+    if (blocked.current) return false;
+    if (!dirty.current) return true;
+    dirty.current = false;
+    setSave("saving");
+    inflight.current = saveQuoteAction(initial._id, payload(latest.current), rev.current).then((res) => {
+      inflight.current = null;
+      if (!res.ok) {
+        dirty.current = true;
+        if (res.code === "ConflictError") {
+          // Someone saved a newer version elsewhere: stop autosaving rather than overwrite it.
+          blocked.current = true;
+          setSave("conflict");
+          toast.error(res.error, { id: "save-conflict", duration: Infinity, action: { label: "Reload", onClick: () => window.location.reload() } });
+          return false;
+        }
+        // Validation errors are deterministic: show once, wait for the next edit instead of retrying.
+        setSave("invalid");
+        toast.error(res.error, { id: "save-error" });
+        return false;
+      }
+      rev.current = res.data.editRev;
+      toast.dismiss("save-error");
+      if (res.data.status) setStatus(res.data.status);
+      setSave(dirty.current ? "dirty" : "saved");
+      return true;
+    }, () => { inflight.current = null; dirty.current = true; setSave("error"); timer.current = setTimeout(doSave, 5000); return false; });
+    return inflight.current;
+  }, [initial._id]);
+
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    dirty.current = true;
+    setSave("dirty");
+    clearTimeout(timer.current);
+    timer.current = setTimeout(doSave, 700);
+  }, [q, doSave]);
+
+  const flush = useCallback(async () => { clearTimeout(timer.current); return doSave(); }, [doSave]);
+
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => { if (dirty.current) e.preventDefault(); };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+
+  // ---------- edits ----------
+  const patch = (p: Partial<BQuote>) => setQ((cur) => ({ ...cur, ...p }));
+  const editSection = (si: number, fn: (items: BLine[]) => BLine[]) => setQ((cur) => ({ ...cur, sections: cur.sections.map((s, i) => (i === si ? { ...s, items: fn(s.items) } : s)) }));
+  const moveSection = (si: number, d: -1 | 1) => setQ((cur) => ({ ...cur, sections: arrayMove(cur.sections, si, si + d) }));
+
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
+  const onDragEnd = (si: number) => (e: DragEndEvent) => {
+    if (!e.over || e.active.id === e.over.id) return;
+    editSection(si, (items) => arrayMove(items, items.findIndex((i) => i._id === e.active.id), items.findIndex((i) => i._id === e.over!.id)));
+  };
+
+  const nav = (fn: () => Promise<unknown>) => startNav(async () => { if (!(await flush()) && !confirm("Your latest changes couldn't be saved. Leave anyway?")) return; const r = (await fn()) as { ok: boolean; error?: string } | undefined; if (r && !r.ok) toast.error(r.error); });
+  const lineCount = q.sections.reduce((a, s) => a + s.items.length, 0);
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-card px-2 md:px-4">
+        <Button variant="ghost" size="icon" aria-label="Back to quotes" onClick={() => nav(async () => router.push("/quotes"))}><ArrowLeft /></Button>
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-2 text-sm font-medium"><span className="truncate">{q.number}</span> <StatusBadge status={status as QuoteStatus} /></p>
+          <p className="flex items-center gap-1 text-xs text-muted-foreground" role="status" aria-live="polite">
+            {save === "saving" ? <><Loader2 className="size-3 animate-spin" /> Saving…</> : save === "error" ? <><CloudOff className="size-3 text-warning" /> Not saved, retrying</> : save === "invalid" ? <><CloudOff className="size-3 text-warning" /> Not saved: check your last change</> : save === "conflict" ? <><CloudOff className="size-3 text-destructive" /> Changed elsewhere, reload</> : save === "dirty" ? "Editing…" : <><Check className="size-3 text-success" /> Saved</>}
+          </p>
+        </div>
+        <div className="hidden gap-2 md:flex">
+          <Button variant="outline" onClick={() => nav(async () => router.push(`/quotes/${q._id}/preview`))}><Eye /> Preview</Button>
+          <Button variant="accent" onClick={() => setSending(true)}><Send /> Send</Button>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="More actions" />}><MoreVertical /></DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuItem onClick={() => nav(async () => router.push(`/quotes/${q._id}/preview`))}><Eye /> Preview PDF</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => window.open(publicUrl, "_blank", "noopener")}><ExternalLink /> Open customer page</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => nav(() => duplicateQuoteAction(q._id))}><Copy /> Duplicate</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => nav(async () => router.push(`/quotes/${q._id}/activity`))}>Activity</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => confirm("Delete this quote? This can't be undone.") && nav(() => deleteQuoteAction(q._id))}><Trash2 /> Delete</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </header>
+
+      <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-3 py-4 pb-40 md:px-6">
+        {status === "accepted" && <p className="rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-sm">This quote was accepted. Changing items or prices clears the customer&rsquo;s approval so they can re-approve.</p>}
+        <CustomerPicker customer={customer} onPick={(c) => { setCustomer(c); patch({ customerId: c.id }); }} />
+        <div className="space-y-1.5">
+          <Label htmlFor="title" className="sr-only">Quote title</Label>
+          <Input id="title" value={q.title} onChange={(e) => patch({ title: e.target.value })} placeholder="Job title, e.g. Kitchen remodel" className="h-12 text-lg font-medium" />
+        </div>
+
+        {q.sections.map((s, si) => (
+          <section key={s._id} className="overflow-hidden rounded-xl border bg-card">
+            <div className="flex items-center gap-1 border-b px-2 py-1.5">
+              <Input value={s.title} aria-label="Section title" onChange={(e) => setQ((cur) => ({ ...cur, sections: cur.sections.map((x, i) => (i === si ? { ...x, title: e.target.value } : x)) }))} className="h-10 flex-1 border-transparent bg-transparent font-medium shadow-none focus-visible:border-ring" />
+              <span className="tabular px-1 text-sm text-muted-foreground">{m(s.items.reduce((a, i) => a + (i.optional && !i.selected ? 0 : lineTotal(i)), 0))}</span>
+              <DropdownMenu>
+                <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Section actions" />}><MoreVertical /></DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem disabled={si === 0} onClick={() => moveSection(si, -1)}><ArrowUp /> Move up</DropdownMenuItem>
+                  <DropdownMenuItem disabled={si === q.sections.length - 1} onClick={() => moveSection(si, 1)}><ArrowDown /> Move down</DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" disabled={q.sections.length === 1} onClick={() => (s.items.length === 0 || confirm(`Delete "${s.title}" and its ${s.items.length} lines?`)) && setQ((cur) => ({ ...cur, sections: cur.sections.filter((_, i) => i !== si) }))}><Trash2 /> Delete section</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd(si)}>
+              <SortableContext items={s.items.map((i) => i._id)} strategy={verticalListSortingStrategy}>
+                <ul className="divide-y">
+                  {s.items.map((line, ii) => (
+                    <LineItemRow key={line._id} line={line} sym={sym} m={m} autoOpen={focusId === line._id}
+                      onChange={(p) => editSection(si, (items) => items.map((x) => (x._id === line._id ? { ...x, ...p } : x)))}
+                      onDuplicate={() => editSection(si, (items) => [...items.slice(0, ii + 1), { ...line, _id: newId(), photoUrls: [...line.photoUrls] }, ...items.slice(ii + 1)])}
+                      onRemove={() => { editSection(si, (items) => items.filter((x) => x._id !== line._id)); toast("Line removed", { action: { label: "Undo", onClick: () => editSection(si, (items) => [...items.slice(0, ii), line, ...items.slice(ii)]) } }); }} />
+                  ))}
+                </ul>
+              </SortableContext>
+            </DndContext>
+            <button onClick={() => setAdding(si)} className="flex h-12 w-full items-center justify-center gap-2 border-t text-sm font-medium text-primary hover:bg-primary-soft"><Plus className="size-4" /> Add item</button>
+          </section>
+        ))}
+        <Button variant="outline" className="w-full" onClick={() => patch({ sections: [...q.sections, { _id: newId(), title: "New section", items: [] }] })}><Plus /> Add section</Button>
+
+        <details className="group rounded-xl border bg-card">
+          <summary className="flex h-12 cursor-pointer list-none items-center px-4 font-medium">Details, notes & terms</summary>
+          <div className="space-y-4 border-t p-4">
+            <div className="space-y-1.5"><Label htmlFor="job-line1">Job site address</Label><Input id="job-line1" value={q.jobAddress?.line1 ?? ""} onChange={(e) => patch({ jobAddress: { ...q.jobAddress, line1: e.target.value } })} placeholder="Street" /></div>
+            <div className="grid grid-cols-3 gap-2">
+              <Input aria-label="City" placeholder="City" value={q.jobAddress?.city ?? ""} onChange={(e) => patch({ jobAddress: { ...q.jobAddress, city: e.target.value } })} />
+              <Input aria-label="State" placeholder="State" value={q.jobAddress?.region ?? ""} onChange={(e) => patch({ jobAddress: { ...q.jobAddress, region: e.target.value } })} />
+              <Input aria-label="ZIP" placeholder="ZIP" value={q.jobAddress?.postalCode ?? ""} onChange={(e) => patch({ jobAddress: { ...q.jobAddress, postalCode: e.target.value } })} />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5"><Label htmlFor="valid">Valid until</Label><Input id="valid" type="date" value={q.validUntil?.slice(0, 10) ?? ""} onChange={(e) => patch({ validUntil: e.target.value ? new Date(`${e.target.value}T23:59:59`).toISOString() : null })} /></div>
+              <div className="space-y-1.5"><Label htmlFor="layout">PDF layout</Label>
+                <select id="layout" value={q.layout} onChange={(e) => patch({ layout: e.target.value as BQuote["layout"] })} className="h-11 w-full rounded-lg border bg-card px-3"><option value="classic">Classic</option><option value="modern">Modern</option><option value="compact">Compact</option></select>
+              </div>
+            </div>
+            <div className="space-y-1.5"><Label htmlFor="intro">Intro / scope summary</Label><Textarea id="intro" rows={3} value={q.intro ?? ""} onChange={(e) => patch({ intro: e.target.value })} /></div>
+            <div className="space-y-1.5"><Label htmlFor="cnotes">Notes for customer</Label><Textarea id="cnotes" rows={3} value={q.customerNotes ?? ""} onChange={(e) => patch({ customerNotes: e.target.value })} /></div>
+            <div className="space-y-1.5"><Label htmlFor="inotes">Internal notes <span className="font-normal text-muted-foreground">(never shown to the customer)</span></Label><Textarea id="inotes" rows={3} value={q.internalNotes ?? ""} onChange={(e) => patch({ internalNotes: e.target.value })} className="bg-warning/5" /></div>
+            <div className="space-y-1.5"><Label htmlFor="terms">Terms & conditions</Label><Textarea id="terms" rows={5} value={q.terms ?? ""} onChange={(e) => patch({ terms: e.target.value })} /></div>
+          </div>
+        </details>
+        {lineCount === 0 && <p className="text-center text-sm text-muted-foreground">Tap &ldquo;Add item&rdquo; to search your price book, insert an assembly or type a custom line.</p>}
+      </main>
+
+      <div className="fixed inset-x-0 bottom-0 z-30 pb-[env(safe-area-inset-bottom)] md:left-[240px]">
+        <TotalsBar totals={totals} m={m} sym={sym} taxRateBps={q.taxRateBps} discount={q.discount} deposit={q.deposit} onChange={(p) => patch(p)} />
+        <div className="grid grid-cols-2 gap-2 border-t bg-card p-2 md:hidden">
+          <Button variant="outline" onClick={() => nav(async () => router.push(`/quotes/${q._id}/preview`))}><Eye /> Preview</Button>
+          <Button variant="accent" onClick={() => setSending(true)}><Send /> Send</Button>
+        </div>
+      </div>
+
+      <AddItemSheet open={adding !== null} onOpenChange={(o) => !o && setAdding(null)} m={m} defaultMarkupBps={org.defaultMarkupBps}
+        onAdd={(lines, focus) => { if (adding === null) return; editSection(adding, (items) => [...items, ...lines]); if (focus) setFocusId(lines[0]._id); setAdding(null); }} />
+      <SendSheet open={sending} onOpenChange={setSending} quoteId={q._id} publicUrl={publicUrl} email={customer?.email} phone={customer?.phone} orgName={org.name} title={q.title} expired={!!q.validUntil && new Date(q.validUntil) < new Date()} flush={flush} onSent={() => setStatus((s) => (s === "draft" || s === "expired" ? "sent" : s))} />
+      <Link href="/quotes" className="sr-only">All quotes</Link>
+    </div>
+  );
+}

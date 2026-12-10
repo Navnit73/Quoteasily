@@ -1,0 +1,30 @@
+name: app CI
+on:
+  push:
+    paths: ["apps/app/**", ".github/workflows/app-ci.yml"]
+  pull_request:
+    paths: ["apps/app/**", ".github/workflows/app-ci.yml"]
+
+defaults:
+  run:
+    working-directory: apps/app
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      AUTH_SECRET: ci-only-secret-not-used-in-production
+      MONGODB_URI: mongodb://127.0.0.1:27017/quoteeasily
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: apps/app/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build

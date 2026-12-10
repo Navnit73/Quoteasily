@@ -1,0 +1,79 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { FileText } from "lucide-react";
+import { getTenant } from "@/server/tenant";
+import { quotesRepo } from "@/server/repositories/quotes";
+import { activityRepo } from "@/server/repositories/activity";
+import { Quote } from "@/models/Quote";
+import { scoped } from "@/server/repositories/base";
+import { PageBody, PageHeader, EmptyState } from "@/components/layout/Page";
+import { StatusBadge } from "@/components/quote/StatusBadge";
+import { LinkButton } from "@/components/ui/link-button";
+import { money, timeAgo, ACTIVITY_LABEL } from "@/lib/format";
+import { QUOTE_STATUSES } from "@/lib/constants";
+
+export const metadata: Metadata = { title: "Dashboard" };
+
+export default async function Dashboard() {
+  const t = await getTenant();
+  const m = money(t.org);
+  const [stats, recent] = await Promise.all([quotesRepo.statusStats(t), activityRepo.recent(t, 8)]);
+  const n = (s: keyof typeof stats) => stats[s]?.count ?? 0;
+  const pipeline = (stats.sent?.value ?? 0) + (stats.viewed?.value ?? 0);
+  const won = n("accepted") + n("invoiced") + n("paid");
+  const decided = won + n("declined");
+  const titles = new Map((await Quote.find(scoped(t, { _id: { $in: recent.map((r) => r.entityId) } })).select("number title").lean()).map((q) => [String(q._id), q]));
+  const total = QUOTE_STATUSES.reduce((a, s) => a + n(s), 0);
+
+  return (
+    <>
+      <PageHeader title="Dashboard" description={t.org.name} actions={<LinkButton variant="accent" href="/quotes/new">New quote</LinkButton>} />
+      <PageBody className="space-y-6">
+        {total === 0 ? (
+          <EmptyState icon={<FileText className="size-8" />} title="No quotes yet" body="Build your first quote on your phone in a few minutes, then send it before you leave the job." action={<LinkButton variant="accent" href="/quotes/new">Create a quote</LinkButton>} />
+        ) : (
+          <>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {[
+                ["Open pipeline", m(pipeline), `${n("sent") + n("viewed")} quotes waiting`],
+                ["Won", m((stats.accepted?.value ?? 0) + (stats.invoiced?.value ?? 0) + (stats.paid?.value ?? 0)), `${won} accepted`],
+                ["Win rate", decided ? `${Math.round((won / decided) * 100)}%` : "—", `${decided} decided`],
+                ["Drafts", String(n("draft")), "not sent yet"],
+              ].map(([label, value, sub]) => (
+                <div key={label} className="rounded-xl border bg-card p-4">
+                  <p className="text-sm text-muted-foreground">{label}</p>
+                  <p className="tabular mt-2 text-2xl font-semibold">{value}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
+                </div>
+              ))}
+            </div>
+            <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
+              <section className="rounded-xl border bg-card p-4">
+                <h2 className="font-medium">Quotes by status</h2>
+                <ul className="mt-3 divide-y">
+                  {QUOTE_STATUSES.filter((s) => n(s) > 0).map((s) => (
+                    <li key={s}><Link href={`/quotes?status=${s}`} className="flex h-11 items-center justify-between text-sm"><StatusBadge status={s} /><span className="tabular">{n(s)} · {m(stats[s]?.value ?? 0)}</span></Link></li>
+                  ))}
+                </ul>
+              </section>
+              <section className="rounded-xl border bg-card p-4">
+                <h2 className="font-medium">Recent activity</h2>
+                <ul className="mt-3 divide-y">
+                  {recent.map((a) => {
+                    const q = titles.get(String(a.entityId));
+                    return (
+                      <li key={String(a._id)} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                        <Link href={`/quotes/${a.entityId}`} className="min-w-0 truncate"><span className="font-medium">{q?.number ?? "Quote"}</span> {ACTIVITY_LABEL[a.action] ?? a.action}</Link>
+                        <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(a.createdAt)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            </div>
+          </>
+        )}
+      </PageBody>
+    </>
+  );
+}

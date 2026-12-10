@@ -1,0 +1,21 @@
+import type { Unit } from "@/lib/constants";
+
+export type BLine = {
+  _id: string; description: string; qty: number; qtyFormula?: string; unit: Unit; unitCost: number; unitPrice: number; markupBps: number;
+  taxable: boolean; optional: boolean; selected: boolean; notes?: string; photoUrls: string[]; priceBookItemId?: string;
+};
+export type BSection = { _id: string; title: string; items: BLine[] };
+export type Adjust = { type: "percent" | "fixed"; value: number };
+export type BQuote = {
+  _id: string; number: string; title: string; status: string; publicToken: string; customerId: string | null; editRev: number;
+  jobAddress?: { line1?: string; city?: string; region?: string; postalCode?: string };
+  sections: BSection[]; discount: Adjust; deposit: Adjust; taxRateBps: number; validUntil: string | null;
+  intro?: string; terms?: string; customerNotes?: string; internalNotes?: string; layout: "classic" | "modern" | "compact";
+};
+export type BOrg = { currency: string; locale: string; defaultMarkupBps: number; name: string; email?: string | null };
+export type BCustomer = { id: string; name: string; email: string | null; phone?: string | null } | null;
+
+/** 24-hex id so new subdocuments are valid ObjectIds when saved. */
+export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join("");
+
+export const UNIT_LABEL: Record<Unit, string> = { ea: "each", hr: "hour", sqft: "sq ft", lf: "lin ft", sqyd: "sq yd", day: "day", lump: "lump sum" };
