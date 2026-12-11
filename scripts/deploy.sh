@@ -100,7 +100,7 @@ finish_standalone() {
   test -f "$1/.next/standalone/server.js" || { fail "Build produced no $1/.next/standalone/server.js"; exit 1; }
   mkdir -p "$1/.next/standalone/.next/static" "$1/.next/standalone/public"
   cp -a "$1/.next/static/." "$1/.next/standalone/.next/static/"
-  cp -a "$1/public/." "$1/.next/standalone/public/"
+  [ ! -d "$1/public" ] || cp -a "$1/public/." "$1/.next/standalone/public/"
 }
 
 log "Fetching $TARGET_REF (current: ${PREV_SHA:0:7})"
