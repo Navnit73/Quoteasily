@@ -3,7 +3,7 @@
 Both sites run on a **shared VPS** (36.50.82.106) next to other sites, with no Docker. Same pattern as the other sites there:
 
 ```
-Internet ─▶ nginx :80/:443 (Let's Encrypt via certbot)
+Internet ─▶ Cloudflare (proxied DNS) ─▶ nginx :80/:443 (Let's Encrypt via certbot)
              ├─ quoteasily.com      ─▶ pm2 "quoteasily-web"  127.0.0.1:3020 (marketing, Next 16 standalone)
              ├─ www.quoteasily.com  ─▶ 301 to quoteasily.com
              └─ app.quoteasily.com  ─▶ pm2 "quoteasily-app"  127.0.0.1:3021 (SaaS, Next 15 standalone)
@@ -19,6 +19,8 @@ Internet ─▶ nginx :80/:443 (Let's Encrypt via certbot)
 | Deploy script | `scripts/deploy.sh` |
 | nginx | `/etc/nginx/sites-enabled/quoteasily.com`, a copy of `deploy/nginx/quoteasily.conf` |
 | Uploads | `/var/www/quoteasily-uploads` |
+
+Cloudflare proxies all three hostnames. Keep its SSL mode at **Full (strict)** (the origin has a real Let's Encrypt certificate) and don't force HTTPS for `/.well-known/acme-challenge/`, or certificate renewal (certbot's systemd timer, webroot) fails.
 
 ## Automatic deploys
 Every push to `main` runs `.github/workflows/deploy.yml`: marketing lint, page checks and build, plus the app's full checks (`app-ci.yml`). If they pass, it SSHes in as `deploy` and runs `scripts/deploy.sh` from the commit being deployed. Run it by hand from the Actions tab with "Run workflow".
