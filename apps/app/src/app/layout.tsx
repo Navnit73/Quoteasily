@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   description: "Quotes for contractors: build on your phone, send before you leave, get it signed.",
   robots: { index: false, follow: false },
   applicationName: "QuoteEasily",
+  openGraph: { images: [{ url: "/assets/og.jpg", width: 1200, height: 675 }] },
+  twitter: { card: "summary_large_image", images: ["/assets/og.jpg"] },
 };
 
 export const viewport: Viewport = { themeColor: "#0f1729", width: "device-width", initialScale: 1, viewportFit: "cover" };
