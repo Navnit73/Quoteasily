@@ -43,7 +43,7 @@ pm2 ls; pm2 logs quoteasily-app --lines 100
 Changing `.env.production` needs a redeploy (`FORCE=1`): `NEXT_PUBLIC_*` is baked in at build time and PM2 reads the rest on reload.
 
 ## Environment (`.env.production`)
-`NEXT_PUBLIC_APP_URL`, `AUTH_URL` (both `https://app.quoteasily.com`), `AUTH_COOKIE_DOMAIN=.quoteasily.com`, `AUTH_SECRET`, `MONGODB_URI`, `RESEND_API_KEY`, `EMAIL_FROM`, `UPLOAD_DIR=/var/www/quoteasily-uploads`, optional `GOOGLE_*`, `S3_*`, `UPSTASH_*`. `DEV_FALLBACKS` must stay unset; the deploy script refuses to run if it is set. A new app variable goes here and in `apps/app/.env.example`.
+`NEXT_PUBLIC_APP_URL`, `AUTH_URL` (both `https://app.quoteasily.com`), `AUTH_COOKIE_DOMAIN=.quoteasily.com`, `AUTH_SECRET`, `MONGODB_URI`, `RESEND_API_KEY`, `EMAIL_FROM`, `UPLOAD_DIR=/var/www/quoteasily-uploads`, `CONTACT_TO_EMAIL` (used by the marketing site's contact form, together with `RESEND_API_KEY` and `EMAIL_FROM`), optional `GOOGLE_*`, `S3_*`, `UPSTASH_*`. `DEV_FALLBACKS` must stay unset; the deploy script refuses to run if it is set. A new app variable goes here and in `apps/app/.env.example`.
 
 ## First-time setup (already done once; for a new server)
 1. As root: `install -d -o deploy -g deploy /var/www/quoteasily-uploads`; as `deploy`: `git clone https://github.com/Navnit73/Quoteasily.git ~/apps/quoteasily`, then create `.env.production`.

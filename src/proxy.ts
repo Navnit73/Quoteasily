@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { PAGES } from "@/lib/pages";
+import { TRUST_PAGES } from "@/lib/trust";
 
-const KNOWN = new Set(["pricing", "opengraph-image", "robots.txt", "sitemap.xml", "icon.svg", "llms.txt", "logo.png", "apple-icon", "manifest.webmanifest", ...PAGES.map((p) => p.slug)]);
+const KNOWN = new Set(["pricing", "opengraph-image", "robots.txt", "sitemap.xml", "icon.svg", "llms.txt", "logo.png", "apple-icon", "manifest.webmanifest", ...PAGES.map((p) => p.slug), ...TRUST_PAGES.map((p) => p.slug)]);
 
 // Unknown slugs must 404 before streaming starts; a streamed notFound() would send 200.
 export function proxy(request: NextRequest) {

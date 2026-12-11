@@ -1,7 +1,7 @@
 export const SITE = {
   name: "Quoteasily",
   url: "https://quoteasily.com",
-  // Placeholder: point these at the real app once it exists.
+  appUrl: "https://app.quoteasily.com",
   signupUrl: "https://app.quoteasily.com/signup",
   loginUrl: "https://app.quoteasily.com/login",
 };

@@ -42,6 +42,11 @@ export function AuthForm({ mode, action, googleAction, next, defaultEmail }: Pro
         {state?.error && !state.fields && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p>}
         <Button type="submit" className="w-full" pending={pending}>{signup ? "Create account" : "Log in"}</Button>
       </form>
+      {signup && (
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          By creating an account you agree to the <a href="https://quoteasily.com/terms" className="underline underline-offset-2" target="_blank" rel="noopener">Terms</a> and <a href="https://quoteasily.com/privacy-policy" className="underline underline-offset-2" target="_blank" rel="noopener">Privacy Policy</a>.
+        </p>
+      )}
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {signup ? <>Have an account? <Link href="/login" className="font-medium text-primary">Log in</Link></> : <>New here? <Link href="/signup" className="font-medium text-primary">Create an account</Link></>}
       </p>

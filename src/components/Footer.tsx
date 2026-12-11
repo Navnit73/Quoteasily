@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GROUPS, PAGES, label } from "@/lib/pages";
+import { TRUST_PAGES } from "@/lib/trust";
 import { Logo } from "./Logo";
 
 export function Footer() {
@@ -24,7 +25,14 @@ export function Footer() {
           ))}
         </div>
       </div>
-      <p className="border-t border-line py-6 text-center text-xs text-muted">© 2026 Quoteasily. All rights reserved.</p>
+      <nav aria-label="Company" className="border-t border-line px-5 pt-6">
+        <ul className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-6 gap-y-2">
+          {TRUST_PAGES.map((p) => (
+            <li key={p.slug}><Link href={`/${p.slug}`} className="text-sm text-muted hover:text-ink">{p.nav}</Link></li>
+          ))}
+        </ul>
+      </nav>
+      <p className="py-6 text-center text-xs text-muted">© 2026 Quoteasily. All rights reserved.</p>
     </footer>
   );
 }

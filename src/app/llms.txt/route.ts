@@ -1,5 +1,6 @@
 import { GROUPS, PAGES, label } from "@/lib/pages";
 import { SITE } from "@/lib/site";
+import { TRUST_PAGES } from "@/lib/trust";
 
 // Plain-text site map for AI assistants (llmstxt.org); Google Search ignores it
 export function GET() {
@@ -19,6 +20,10 @@ export function GET() {
     `- [Pricing](${SITE.url}/pricing): Free, Pro and Team plans`,
     "",
     ...sections.flatMap((s) => [s, ""]),
+    "## Company",
+    "",
+    ...TRUST_PAGES.map((p) => `- [${p.nav}](${SITE.url}/${p.slug}): ${p.description}`),
+    "",
   ].join("\n");
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }
