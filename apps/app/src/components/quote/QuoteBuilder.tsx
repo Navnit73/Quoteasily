@@ -174,7 +174,8 @@ export function QuoteBuilder({ initial, org, initialCustomer, publicUrl, invoice
         </DropdownMenu>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-3 py-4 pb-40 md:px-6">
+      {/* flex gap, not space-y: the cards sit inside a display:contents fieldset, which space-y can't reach */}
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-3 py-4 pb-40 md:px-6">
         {readOnly && <p className="rounded-xl border bg-muted px-3 py-2 text-sm">You have view-only access. Ask an owner or admin to change your role to edit quotes.</p>}
         <fieldset disabled={readOnly} className="contents">
         {["accepted", "invoiced", "paid"].includes(status) && (
@@ -199,9 +200,9 @@ export function QuoteBuilder({ initial, org, initialCustomer, publicUrl, invoice
 
         {q.sections.map((s, si) => (
           <section key={s._id} className="overflow-hidden rounded-xl border bg-card">
-            <div className="flex items-center gap-1 border-b px-2 py-1.5">
+            <div className="flex items-center border-b py-1.5 pl-6">
               <Input value={s.title} aria-label="Section title" onChange={(e) => setQ((cur) => ({ ...cur, sections: cur.sections.map((x, i) => (i === si ? { ...x, title: e.target.value } : x)) }))} className="h-10 flex-1 border-transparent bg-transparent font-medium shadow-none focus-visible:border-ring" />
-              <span className="tabular px-1 text-sm text-muted-foreground">{m(s.items.reduce((a, i) => a + (i.optional && !i.selected ? 0 : lineTotal(i)), 0))}</span>
+              <span className="tabular -mr-1 text-sm text-muted-foreground">{m(s.items.reduce((a, i) => a + (i.optional && !i.selected ? 0 : lineTotal(i)), 0))}</span>
               <DropdownMenu>
                 <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Section actions" />}><MoreVertical /></DropdownMenuTrigger>
                 <DropdownMenuContent align="end">

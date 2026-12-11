@@ -35,7 +35,8 @@ export function TotalsBar({ totals, m, sym, taxRateBps, discount, deposit, onCha
   return (
     <div className="border-t bg-card">
       {open && (
-        <div className="grid grid-cols-1 gap-3 border-b px-4 py-4 sm:grid-cols-3">
+        <div className="border-b">
+        <div className="mx-auto grid w-full max-w-3xl grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-3 md:px-6">
           <div className="space-y-1.5">
             <Label htmlFor="tax">Tax rate %</Label>
             <Input id="tax" inputMode="decimal" className="tabular text-right" defaultValue={taxRateBps / 100} key={taxRateBps}
@@ -44,8 +45,9 @@ export function TotalsBar({ totals, m, sym, taxRateBps, discount, deposit, onCha
           <AdjustField label="Discount" value={discount} sym={sym} onChange={(d) => onChange({ discount: d })} />
           <AdjustField label="Deposit on acceptance" value={deposit} sym={sym} onChange={(d) => onChange({ deposit: d })} />
         </div>
+        </div>
       )}
-      <button onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-4 px-4 py-3 text-left">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="mx-auto flex w-full max-w-3xl items-center gap-4 px-4 py-3 text-left md:px-6">
         <dl className="tabular grid flex-1 grid-cols-3 gap-2 text-xs sm:grid-cols-5 sm:text-sm">
           <div className="hidden sm:block"><dt className="text-muted-foreground">Subtotal</dt><dd>{m(totals.subtotal)}</dd></div>
           <div className="hidden sm:block"><dt className="text-muted-foreground">Tax{totals.discount > 0 ? " · disc." : ""}</dt><dd>{m(totals.tax)}{totals.discount > 0 && ` · -${m(totals.discount)}`}</dd></div>

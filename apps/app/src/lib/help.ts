@@ -8,6 +8,7 @@ const HELP: [RegExp, Help][] = [
     title: "Dashboard",
     intro: "Where your quotes stand today, and what to chase next.",
     steps: [
+      "Getting started walks you through the whole flow: logo, prices, customer, quote, send, invoice. Each step ticks off when you do it, and the list goes away once all are done or you tap Hide.",
       "Open pipeline is the total of quotes you sent that the customer hasn't answered yet.",
       "Viewed means the customer opened the link but hasn't accepted or declined. These are the best ones to follow up on.",
       "Win rate counts accepted quotes out of all quotes the customer decided on.",

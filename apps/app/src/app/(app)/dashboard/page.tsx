@@ -1,11 +1,16 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { FileText } from "lucide-react";
+import { cookies } from "next/headers";
 import { getTenant } from "@/server/tenant";
 import { quotesRepo } from "@/server/repositories/quotes";
 import { activityRepo } from "@/server/repositories/activity";
 import { Quote } from "@/models/Quote";
 import { Invoice } from "@/models/Invoice";
+import { Customer } from "@/models/Customer";
+import { PriceBookItem } from "@/models/PriceBookItem";
+import { GettingStarted } from "@/components/GettingStarted";
+import { startHiddenCookie, startProgress } from "@/lib/gettingStarted";
 import { scoped } from "@/server/repositories/base";
 import { PageBody, PageHeader, EmptyState } from "@/components/layout/Page";
 import { StatusBadge } from "@/components/quote/StatusBadge";
@@ -28,12 +33,20 @@ export default async function Dashboard() {
   // activity covers quotes and invoices; each row links to its own record
   const titles = new Map<string, { number: string; href: string }>([...qs.map((q) => [String(q._id), { number: q.number, href: `/quotes/${q._id}` }] as const), ...invs.map((i) => [String(i._id), { number: i.number, href: `/invoices/${i._id}` }] as const)]);
   const total = QUOTE_STATUSES.reduce((a, s) => a + n(s), 0);
+  // viewers can't do the setup steps, so they never see the checklist
+  const hidden = t.role === "viewer" || (await cookies()).has(startHiddenCookie(t.orgId));
+  // onboarding seeds the price book from trade packs, so only items added or edited after signup count as "set"
+  const pricesSince = new Date(+(t.org.createdAt ?? 0) + 60_000);
+  const [hasPrices, hasCustomer, hasInvoice] = hidden ? [] : await Promise.all([PriceBookItem.exists(scoped(t, { updatedAt: { $gt: pricesSince } })), Customer.exists(scoped(t)), Invoice.exists(scoped(t, { status: { $ne: "void" } }))]);
+  const start = hidden ? null : startProgress({ hasLogo: !!t.org.logoUrl, hasPrices: !!hasPrices, hasCustomer: !!hasCustomer, hasQuote: total > 0, hasSent: total > n("draft"), hasInvoice: !!hasInvoice });
+  const showStart = !!start && !start.complete;
 
   return (
     <>
       <PageHeader title="Dashboard" description={t.org.name} actions={<LinkButton variant="accent" href="/quotes/new" className="md:hidden">New quote</LinkButton>} />
       <PageBody>
-        {total === 0 ? (
+        {showStart && <GettingStarted progress={start} orgId={t.orgId} />}
+        {total === 0 ? (showStart ? null :
           <EmptyState icon={<FileText className="size-8" />} title="No quotes yet" body="Build your first quote on your phone in a few minutes, then send it before you leave the job." action={<LinkButton variant="accent" href="/quotes/new">Create a quote</LinkButton>} />
         ) : (
           <>
