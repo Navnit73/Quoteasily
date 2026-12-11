@@ -5,6 +5,7 @@ import { getTenant } from "@/server/tenant";
 import { quotesRepo } from "@/server/repositories/quotes";
 import { activityRepo } from "@/server/repositories/activity";
 import { Quote } from "@/models/Quote";
+import { Invoice } from "@/models/Invoice";
 import { scoped } from "@/server/repositories/base";
 import { PageBody, PageHeader, EmptyState } from "@/components/layout/Page";
 import { StatusBadge } from "@/components/quote/StatusBadge";
@@ -22,7 +23,10 @@ export default async function Dashboard() {
   const pipeline = (stats.sent?.value ?? 0) + (stats.viewed?.value ?? 0);
   const won = n("accepted") + n("invoiced") + n("paid");
   const decided = won + n("declined");
-  const titles = new Map((await Quote.find(scoped(t, { _id: { $in: recent.map((r) => r.entityId) } })).select("number title").lean()).map((q) => [String(q._id), q]));
+  const ids = recent.map((r) => r.entityId);
+  const [qs, invs] = await Promise.all([Quote.find(scoped(t, { _id: { $in: ids } })).select("number").lean(), Invoice.find(scoped(t, { _id: { $in: ids } })).select("number").lean()]);
+  // activity covers quotes and invoices; each row links to its own record
+  const titles = new Map<string, { number: string; href: string }>([...qs.map((q) => [String(q._id), { number: q.number, href: `/quotes/${q._id}` }] as const), ...invs.map((i) => [String(i._id), { number: i.number, href: `/invoices/${i._id}` }] as const)]);
   const total = QUOTE_STATUSES.reduce((a, s) => a + n(s), 0);
 
   return (
@@ -72,7 +76,8 @@ export default async function Dashboard() {
                     const q = titles.get(String(a.entityId));
                     return (
                       <li key={String(a._id)} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                        <Link href={`/quotes/${a.entityId}`} className="min-w-0 truncate"><span className="font-medium">{q?.number ?? "Quote"}</span> {ACTIVITY_LABEL[a.action] ?? a.action}</Link>
+                        {q ? <Link href={q.href} className="min-w-0 truncate"><span className="font-medium">{q.number}</span> {ACTIVITY_LABEL[a.action] ?? a.action}</Link>
+                          : <span className="min-w-0 truncate text-muted-foreground">Deleted item {ACTIVITY_LABEL[a.action] ?? a.action}</span>}
                         <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(a.createdAt)}</span>
                       </li>
                     );

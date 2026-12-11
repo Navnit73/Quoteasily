@@ -1,40 +1,51 @@
-// Phase 2: created from an accepted quote (same line-item structure).
+// Created from an accepted quote (same line-item structure).
+// Customers pay the contractor outside the app; payments are recorded by hand (cash, check, card, transfer).
 import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
 import { SectionSchema, TotalsSchema } from "./Quote";
+import { INVOICE_STATUSES, PAYMENT_METHODS } from "@/lib/constants";
 import { minor, orgRef } from "./shared";
 
 const InvoiceSchema = new Schema(
   {
     organizationId: orgRef,
     number: { type: String, required: true },
-    quoteId: { type: Schema.Types.ObjectId, ref: "Quote", index: true },
+    quoteId: { type: Schema.Types.ObjectId, ref: "Quote" },
+    voidedQuoteId: { type: Schema.Types.ObjectId, ref: "Quote" }, // quoteId moves here on void, freeing the quote to be invoiced again
     customerId: { type: Schema.Types.ObjectId, ref: "Customer" },
-    status: { type: String, enum: ["draft", "sent", "partially_paid", "paid", "void"], default: "draft" },
+    title: { type: String, maxlength: 200 },
+    status: { type: String, enum: INVOICE_STATUSES, default: "draft", index: true },
     sections: [SectionSchema],
     taxRateBps: Number,
+    discount: { type: { type: String, enum: ["percent", "fixed"], default: "percent" }, value: { type: Number, default: 0 } },
     totals: TotalsSchema,
-    amountPaid: minor,
+    amountPaid: { ...minor, default: 0 },
     dueDate: Date,
+    terms: { type: String, maxlength: 10000 },
+    sentAt: Date,
+    paidAt: Date,
     publicToken: { type: String, required: true, unique: true },
-    stripePaymentIntentIds: [String],
   },
   { timestamps: true },
 );
 InvoiceSchema.index({ organizationId: 1, number: 1 }, { unique: true });
+// one invoice per quote
+InvoiceSchema.index({ organizationId: 1, quoteId: 1 }, { unique: true, partialFilterExpression: { quoteId: { $exists: true } } });
+InvoiceSchema.index({ organizationId: 1, status: 1, updatedAt: -1 });
 
-export const Invoice: Model<InferSchemaType<typeof InvoiceSchema>> = models.Invoice ?? model("Invoice", InvoiceSchema);
+export type InvoiceDoc = InferSchemaType<typeof InvoiceSchema>;
+export const Invoice: Model<InvoiceDoc> = models.Invoice ?? model("Invoice", InvoiceSchema);
 
 const PaymentSchema = new Schema(
   {
     organizationId: orgRef,
-    invoiceId: { type: Schema.Types.ObjectId, ref: "Invoice" },
+    invoiceId: { type: Schema.Types.ObjectId, ref: "Invoice", index: true },
     quoteId: { type: Schema.Types.ObjectId, ref: "Quote" },
     amount: minor,
     currency: String,
-    method: { type: String, enum: ["card", "ach", "cash", "check", "other"] },
-    provider: String,
-    providerRef: { type: String, index: true, sparse: true },
-    status: { type: String, enum: ["pending", "succeeded", "failed", "refunded"], default: "pending" },
+    method: { type: String, enum: Object.keys(PAYMENT_METHODS), default: "other" },
+    paidAt: { type: Date, default: () => new Date() },
+    note: { type: String, maxlength: 500 },
+    recordedBy: { type: Schema.Types.ObjectId, ref: "User" },
   },
   { timestamps: true },
 );

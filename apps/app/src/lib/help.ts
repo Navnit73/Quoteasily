@@ -46,11 +46,14 @@ const HELP: [RegExp, Help][] = [
       "Use Add section to group lines (for example Demo, Install, Cleanup). Drag lines to reorder them.",
       "The totals bar shows subtotal, tax, discount, deposit and your margin. Tap it to edit tax, discount and deposit.",
       "Tap Preview to check the PDF, then Send to email the quote or share the customer link by text, WhatsApp or copy.",
+      "Offer options lets the customer pick between versions, for example good, better and best. Each option has its own lines; tax, discount and deposit are shared.",
+      "Once the customer accepts, tap Create invoice to bill for exactly what they accepted.",
     ],
     tips: [
       "Internal notes are never shown to the customer.",
       "If the quote was changed in another tab or device, the builder stops saving and asks you to reload, so nothing gets overwritten.",
       "Changing the scope or price of an accepted quote clears the acceptance and sets it back to Sent.",
+      "If the customer hasn't answered, they get an automatic reminder 3 and 7 days after you send. Turn this off in Business & branding.",
     ],
   }],
   [new RegExp(`^/quotes/${ID}/preview$`), {
@@ -70,6 +73,41 @@ const HELP: [RegExp, Help][] = [
       "When the customer accepts, the acceptance record shows who signed, when, and from which device and IP address.",
       "Customer comments sent from the quote page appear here too.",
     ],
+  }],
+  [/^\/invoices$/, {
+    title: "Invoices",
+    intro: "Bills for the jobs your customers accepted. Payments happen outside the app; you record them here.",
+    steps: [
+      "Open an accepted quote and tap Create invoice. It copies exactly what the customer accepted, including the add-ons they ticked.",
+      "Use the chips to see invoices that are not sent, unpaid, partly paid or paid.",
+      "Tap an invoice to record payments or email it to your customer.",
+    ],
+  }],
+  [new RegExp(`^/invoices/${ID}$`), {
+    title: "Invoice",
+    intro: "One invoice: what's owed, what's been paid, and sending it.",
+    steps: [
+      "Send invoice emails the PDF to your customer. Replies come to your business email.",
+      "When your customer pays you (cash, check, card, bank transfer), tap Record payment with the amount and date. Fill balance enters the full amount owed.",
+      "The status moves to Partly paid, then Paid, and the quote is marked paid too.",
+      "Download the PDF any time, for example to print it.",
+    ],
+    tips: [
+      "QuoteEasily never takes payments. Customers pay you directly.",
+      "Recorded a payment by mistake? Owners and admins can remove it from the list.",
+      "Void an invoice that has no payments to cancel it. The quote goes back to accepted so you can invoice it again.",
+    ],
+  }],
+  [/^\/reports$/, {
+    title: "Reports",
+    intro: "How your quotes turn into work and money. For owners and admins.",
+    steps: [
+      "Pick a period at the top: last 30 or 90 days, this year or the last 12 months.",
+      "Quotes sent and win rate show how many quotes you send and how many customers say yes. Won and Collected show the money.",
+      "The chart shows won revenue for each of the last 12 months. Hover or tap a column for its amount, or open Show as table.",
+      "Invoices shows what customers still owe and how much of it is past due. By person compares your team.",
+    ],
+    tips: ["Win rate counts only quotes the customer accepted or declined in the period."],
   }],
   [/^\/customers$/, {
     title: "Customers",
@@ -125,10 +163,31 @@ const HELP: [RegExp, Help][] = [
     steps: [
       "Business: your name, phone, the email customers reply to, address, license number and tax ID.",
       "Branding: upload your logo (PNG or JPG), pick a brand color and choose the default PDF layout.",
-      "Quote defaults: tax rate, markup, deposit, how many days a quote stays valid, and your standard terms.",
+      "Quote defaults: tax rate, markup, deposit, how many days a quote stays valid, your standard terms, and automatic follow-ups.",
       "Tap Save settings when you're done.",
     ],
     tips: ["Only owners and admins can change these settings."],
+  }],
+  [/^\/settings\/team$/, {
+    title: "Team",
+    intro: "Who can use QuoteEasily for your business, and what each person can do.",
+    steps: [
+      "Enter someone's email, pick a role and tap Send invite. They get a link that works for 7 days, for that email only.",
+      "Estimators build, send and invoice quotes. Viewers can look but not change anything. Admins can also manage the team and settings.",
+      "Change someone's role or remove them from the list. Removing someone takes away their access right away.",
+      "Quotes show who wrote them once you have more than one person, and Reports splits results by person.",
+    ],
+    tips: ["Only the owner can make someone an admin. The owner can't be removed.", "Someone on more than one team switches business from the profile menu."],
+  }],
+  [/^\/settings\/integrations$/, {
+    title: "Integrations",
+    intro: "Connect QuoteEasily to your accounting, calendar and other apps.",
+    steps: [
+      "QuickBooks Online: download the invoices or customers CSV, then in QuickBooks go to Settings, Import data and upload it.",
+      "Calendar: create the calendar link and add it to Google, Apple or Outlook calendar to see quote expiry and invoice due dates.",
+      "Webhooks: paste a URL (for example a Zapier Catch Hook), pick the events and add it. Use the send button to try it.",
+    ],
+    tips: ["Anyone with the calendar link can see those dates. Reset the link if it gets shared.", "Webhooks only go to public https addresses and are signed with the secret shown under the eye button."],
   }],
   [/^\/settings\/[a-z-]+$/, {
     title: "Settings",

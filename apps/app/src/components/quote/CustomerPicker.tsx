@@ -34,14 +34,14 @@ export function CustomerPicker({ customer, onPick }: { customer: BCustomer; onPi
         <SheetContent side="bottom" className="mx-auto flex h-[85dvh] max-w-2xl flex-col rounded-t-xl">
           <SheetHeader><SheetTitle>{creating ? "New customer" : "Choose customer"}</SheetTitle></SheetHeader>
           {creating ? (
-            <div className="overflow-y-auto px-4 pb-6"><CustomerForm defaults={{ name: q }} submitLabel="Save and use" onSaved={(c) => pick(c)} /></div>
+            <div className="min-h-0 overflow-y-auto px-4 pb-6"><CustomerForm defaults={{ name: q }} submitLabel="Save and use" onSaved={(c) => pick(c)} /></div>
           ) : (
             <>
               <div className="relative px-4">
                 <Search className="pointer-events-none absolute top-3.5 left-7 size-4 text-muted-foreground" />
                 <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search customers" className="pl-9" />
               </div>
-              <div className="flex-1 overflow-y-auto px-4 pb-6">
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
                 <button onClick={() => setCreating(true)} className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-lg border border-dashed px-3 text-left font-medium text-primary hover:border-primary"><Plus className="size-4" /> {q ? `Create "${q}"` : "New customer"}</button>
                 <ul className="mt-3 divide-y rounded-lg border">
                   {data?.map((c) => (

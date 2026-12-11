@@ -19,7 +19,7 @@ export default async function BusinessSettings() {
           phone: o.phone ?? "", email: o.email ?? "", website: o.website ?? "", licenseNumber: o.licenseNumber ?? "", taxId: o.taxId ?? "",
           address: { line1: o.address?.line1 ?? "", city: o.address?.city ?? "", region: o.address?.region ?? "", postalCode: o.address?.postalCode ?? "" },
           currency: o.currency ?? "USD", defaultTaxRateBps: o.defaultTaxRateBps ?? 0, defaultMarkupBps: o.defaultMarkupBps ?? 2000,
-          defaultDepositBps: o.defaultDepositBps ?? 0, defaultValidDays: o.defaultValidDays ?? 30, defaultTerms: o.defaultTerms ?? "",
+          defaultDepositBps: o.defaultDepositBps ?? 0, defaultValidDays: o.defaultValidDays ?? 30, defaultTerms: o.defaultTerms ?? "", followUpsEnabled: o.followUpsEnabled !== false,
         }} />
       </PageBody>
     </>

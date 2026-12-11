@@ -7,12 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import { useUpload } from "@/hooks/useUpload";
 import { saveBusinessAction } from "../actions";
 
 type V = {
   name: string; logoUrl: string; brandColor: string; pdfLayout: "classic" | "modern" | "compact"; phone: string; email: string; website: string; licenseNumber: string; taxId: string;
-  address: { line1: string; city: string; region: string; postalCode: string }; currency: string; defaultTaxRateBps: number; defaultMarkupBps: number; defaultDepositBps: number; defaultValidDays: number; defaultTerms: string;
+  address: { line1: string; city: string; region: string; postalCode: string }; currency: string; defaultTaxRateBps: number; defaultMarkupBps: number; defaultDepositBps: number; defaultValidDays: number; defaultTerms: string; followUpsEnabled: boolean;
 };
 
 export function BusinessForm({ initial, canEdit }: { initial: V; canEdit: boolean }) {
@@ -77,6 +78,13 @@ export function BusinessForm({ initial, canEdit }: { initial: V; canEdit: boolea
           {pct("defaultTaxRateBps", "Tax %")}{pct("defaultMarkupBps", "Markup %")}{pct("defaultDepositBps", "Deposit %")}
           <div className="space-y-1.5"><Label htmlFor="valid">Valid (days)</Label><Input id="valid" inputMode="numeric" className="text-right" value={v.defaultValidDays} onChange={(e) => set("defaultValidDays", Math.max(1, Math.min(365, Number(e.target.value) || 30)))} /></div>
         </div>
+        <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border p-4">
+          <span>
+            <span className="block text-sm font-medium">Automatic follow-ups</span>
+            <span className="block text-sm text-muted-foreground">If a customer hasn&rsquo;t accepted or declined, email them a reminder 3 and 7 days after you send the quote. Replies come to your email.</span>
+          </span>
+          <Switch checked={v.followUpsEnabled} onCheckedChange={(c) => set("followUpsEnabled", c)} aria-label="Automatic follow-ups" />
+        </label>
         <div className="space-y-1.5"><Label htmlFor="terms">Default terms</Label><Textarea id="terms" rows={5} value={v.defaultTerms} onChange={(e) => set("defaultTerms", e.target.value)} /></div>
       </section>
       {canEdit && <Button onClick={save} pending={pending} className="w-full sm:w-auto">Save settings</Button>}

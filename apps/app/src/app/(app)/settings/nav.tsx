@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export const SETTINGS = [
-  ["business", "Business & branding"], ["team", "Team"], ["billing", "Billing"], ["payments", "Payments"], ["integrations", "Integrations"],
+  ["business", "Business & branding"], ["team", "Team"], ["billing", "Billing"], ["integrations", "Integrations"],
 ] as const;
 
 export function SettingsNav({ current }: { current: string }) {

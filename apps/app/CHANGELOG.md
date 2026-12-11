@@ -1,5 +1,56 @@
 # Changelog
 
+## Phase 3: team, reports, integrations (2026-12-11)
+
+### Added
+- **Team.** Settings > Team: invite people by email as admin, estimator or viewer (7-day link, bound to that email, only a hash stored), change roles, remove people, cancel invites. New people sign up from the invite and skip business setup. Only the owner makes admins; the owner can't be removed. People on several teams switch business from the profile menu (the switch is honored only for real memberships). Viewers get a read-only quote builder. The quotes list shows who wrote each quote once there is a team.
+- **Reports** (owners and admins): quotes sent, win rate, won value, payments collected for a chosen period; won revenue by month for 12 months (with a table view); what customers still owe and how much is past due; results by person.
+- **Integrations** (owners and admins): QuickBooks Online CSV exports for invoices (one row per line) and customers; a private calendar feed (.ics) of quote expiry and invoice due dates for Google, Apple or Outlook calendar, with a reset; up to 5 signed webhooks (works with Zapier's Catch Hook) for quote sent/viewed/accepted/declined, invoice created and payment recorded, with a test button and last delivery status.
+- Invoices and Reports are reachable from the profile menu on phones.
+
+### Changed
+- No plan caps the number of people any more (no billing).
+
+### Fixed
+- A payment dated today was stored at noon, so before noon reports left it out.
+
+### What to test manually
+1. Settings > Team: invite an email as Estimator; open the link from `.dev-mail/` in a private window; create the account (email is filled in) and join; the new person lands on the dashboard of your business.
+2. Change them to Viewer; as them, open a quote: it's read-only and Send is hidden. Try the invite link again: it no longer works.
+3. Invite the same email from a second business; accept; switch between businesses from the profile menu.
+4. Reports: switch periods; hover a column; open Show as table; check Collected matches the payments you recorded.
+5. Integrations: download both CSVs and open them in a spreadsheet; create the calendar link and subscribe in Google Calendar; add a webhook (a Zapier Catch Hook or webhook.site), press send, then accept a quote and see the event arrive.
+6. Try adding `https://127.0.0.1/x` as a webhook: it's refused.
+
+
+## Phase 2: options, signatures, follow-ups, invoices, notifications (2026-12-11)
+
+### Decided
+- No payment collection and no Stripe anywhere: contractors' customers pay them directly, and QuoteEasily has no paid plans for now. The free plan has unlimited quotes and every feature.
+
+### Added
+- **Good / better / best options.** "Offer options" in the builder turns a quote into 2 to 4 options, each with its own lines (adding one copies the current option). Tax, discount and deposit are shared. The customer compares options and add-ons on the quote page and accepts one; the PDF lists every option until then; the quote email shows the price range.
+- **Drawn signature.** Accepting needs a typed name and a drawn signature (finger, pen or mouse). The signature is stored with the quote as a small PNG and appears on the PDF and the activity page. On acceptance the customer and the contractor both get the signed PDF by email.
+- **Automatic follow-ups and expiry.** An hourly job inside the app emails customers who haven't answered 3 and 7 days after sending (on by default; switch in Business & branding) and marks quotes past their valid-until date as expired. Each reminder is claimed in the database before sending, so it never goes out twice.
+- **Invoices.** "Create invoice" on an accepted quote copies exactly what was accepted (ticked add-ons in, unticked out). Invoices list and detail pages, record payments by hand (cash, check, card, bank transfer, other) with a running balance, remove a mistaken payment, email the invoice PDF, void an unpaid invoice. Paying in full marks the quote paid. An invoiced quote's items and prices are locked.
+- **Notifications.** The header bell shows customer views, accepts, declines and comments plus follow-ups and expired quotes, with an unread count kept per user on the server (it follows you across devices).
+
+### Fixed
+- Dashboard activity rows for invoices linked to a quote URL that doesn't exist.
+- Drag-to-reorder and a builder-only loading screen caused hydration warnings on the quote builder.
+
+### What to test manually
+1. Open a draft quote, tap **Offer options**, add a third option, change a price in it, reload: each option keeps its own lines and total.
+2. Send it; open the customer link in a private window; switch options and tick an add-on: the total updates; accept one with a typed name and a drawn signature.
+3. Check `.dev-mail/` (dev) or both inboxes: the contractor and the customer each get the signed PDF, showing only the chosen option and the signature.
+4. In the builder the accepted option has a check mark; tap **Create invoice**; record a partial payment, then **Fill balance** and record the rest: the invoice and the quote both show **Paid**.
+5. Email the invoice and open the attached PDF: due date, payments and balance due.
+6. Try changing a price on the invoiced quote: it's refused with "items and prices are locked".
+7. Business & branding: turn **Automatic follow-ups** off and on, save, reload.
+8. Open the bell: the badge clears, stays cleared after reload, and comes back when a customer views a quote.
+9. On a phone (375px): sign with a finger; scrolling the page must not clear the signature.
+
+
 ## Phase 1 audit fixes (2026-12-10)
 - Error messages (plan limit, not found, permission, rate limit, quote closed) showed "Something went wrong" in production builds; errors now carry explicit names.
 - Clearing a field (intro, terms, notes, customer, valid-until, business and customer fields) didn't persist; updates now `$unset` cleared fields.

@@ -87,6 +87,8 @@ export const quoteSaveSchema = z.object({
   customerId: z.string().nullable().optional(),
   jobAddress: addressSchema.optional(),
   sections: z.array(sectionSchema).max(50),
+  // Good/better/best: 2-4 alternatives that share tax, discount and deposit. Fewer than 2 means no options.
+  options: z.array(z.object({ _id: z.string().optional(), name: text(60).min(1, "Name the option"), sections: z.array(sectionSchema).min(1).max(50) })).max(4).optional(),
   discount: adjust,
   deposit: adjust,
   taxRateBps: bps.max(10000),
@@ -116,6 +118,7 @@ export const brandingSchema = z.object({
   defaultDepositBps: bps.max(10000),
   defaultValidDays: z.number().int().min(1).max(365),
   defaultTerms: optText(5000),
+  followUpsEnabled: z.boolean(),
 });
 
 export const publicDecisionSchema = z.object({
@@ -124,6 +127,16 @@ export const publicDecisionSchema = z.object({
   name: text(120).optional(),
   reason: optText(1000),
   selectedOptionalIds: z.array(z.string().max(40)).max(300).default([]),
-});
+  selectedOptionId: z.string().max(40).optional(),
+  // Drawn signature as a PNG data URL. Kept inline (a few KB); never fetched as a URL by the server or the PDF renderer.
+  signature: z.string().max(300_000).regex(/^data:image\/png;base64,[A-Za-z0-9+/]+=*$/, "Draw your signature again").optional(),
+}).refine((d) => d.decision !== "accept" || !!d.signature, { message: "Draw your signature to accept", path: ["signature"] });
 
 export const commentSchema = z.object({ token: z.string().min(20).max(64), body: text(2000).min(1) });
+
+export const paymentSchema = z.object({
+  amount: z.number().int().min(1, "Enter an amount above zero").max(1e12),
+  method: z.enum(["cash", "check", "card", "ach", "other"]),
+  paidAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date"),
+  note: optText(500),
+});

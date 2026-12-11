@@ -65,8 +65,11 @@ const QuoteSchema = new Schema(
     version: { type: Number, default: 1 },
     // Bumped only by builder saves; stale tabs/devices are rejected instead of overwriting newer edits.
     editRev: { type: Number, default: 0 },
+    // Automatic customer reminders sent since the last send (see server/services/jobs.ts).
+    followUpsSent: { type: Number, default: 0 },
+    lastFollowUpAt: Date,
     // Snapshot of what the customer saw each time it was sent (revision history).
-    versions: [{ _id: false, version: Number, at: Date, sections: [SectionSchema], totals: TotalsSchema }],
+    versions: [{ _id: false, version: Number, at: Date, sections: [SectionSchema], totals: TotalsSchema, options: [{ _id: false, name: String, sections: [SectionSchema], totals: TotalsSchema }] }],
   },
   { timestamps: true },
 );

@@ -42,6 +42,13 @@ test("sign up, onboard, build and send a quote, customer accepts", async ({ page
   await expect(customer.getByRole("heading", { name: "Asphalt re-roof" })).toBeVisible();
   await customer.getByRole("button", { name: "Accept quote" }).click();
   await customer.fill("#sig", "Pat Customer");
+  // draw a signature stroke on the pad
+  const pad = (await customer.getByRole("img", { name: "Draw your signature" }).boundingBox())!;
+  await customer.mouse.move(pad.x + 30, pad.y + pad.height / 2);
+  await customer.mouse.down();
+  await customer.mouse.move(pad.x + 120, pad.y + pad.height / 3, { steps: 8 });
+  await customer.mouse.move(pad.x + 220, pad.y + pad.height / 2, { steps: 8 });
+  await customer.mouse.up();
   await customer.getByRole("button", { name: "Accept", exact: true }).click();
   await expect(customer.getByText("Quote accepted")).toBeVisible();
 

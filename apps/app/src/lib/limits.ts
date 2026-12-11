@@ -1,11 +1,12 @@
 // Single source of truth for plan limits. Enforced server-side only.
+// Decided 2026-12-11: no billing yet, so the free plan gets everything. The plan machinery stays for when pricing returns.
 export type Plan = "free" | "pro" | "team";
-export type Feature = "unlimitedQuotes" | "esign" | "deposits" | "customBranding" | "reminders" | "team" | "reports" | "integrations" | "ai";
+export type Feature = "unlimitedQuotes" | "esign" | "customBranding" | "reminders" | "team" | "reports" | "integrations" | "ai";
 
 export const PLAN_LIMITS: Record<Plan, { quotesPerMonth: number; users: number; aiDraftsPerDay: number; features: Feature[] }> = {
-  free: { quotesPerMonth: 5, users: 1, aiDraftsPerDay: 0, features: [] },
-  pro: { quotesPerMonth: Infinity, users: 1, aiDraftsPerDay: 0, features: ["unlimitedQuotes", "esign", "deposits", "customBranding", "reminders"] },
-  team: { quotesPerMonth: Infinity, users: 5, aiDraftsPerDay: 50, features: ["unlimitedQuotes", "esign", "deposits", "customBranding", "reminders", "team", "reports", "integrations", "ai"] },
+  free: { quotesPerMonth: Infinity, users: Infinity, aiDraftsPerDay: 0, features: ["unlimitedQuotes", "esign", "customBranding", "reminders"] },
+  pro: { quotesPerMonth: Infinity, users: Infinity, aiDraftsPerDay: 0, features: ["unlimitedQuotes", "esign", "customBranding", "reminders"] },
+  team: { quotesPerMonth: Infinity, users: Infinity, aiDraftsPerDay: 50, features: ["unlimitedQuotes", "esign", "customBranding", "reminders", "team", "reports", "integrations", "ai"] },
 };
 
 export type SubscriptionLike = { plan?: Plan | null; status?: string | null } | null | undefined;

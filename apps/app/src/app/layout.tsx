@@ -8,7 +8,7 @@ const mono = JetBrains_Mono({ variable: "--font-mono-face", subsets: ["latin"] }
 
 export const metadata: Metadata = {
   title: { default: "QuoteEasily", template: "%s · QuoteEasily" },
-  description: "Quotes for contractors: build on your phone, send before you leave, get signed and paid.",
+  description: "Quotes for contractors: build on your phone, send before you leave, get it signed.",
   robots: { index: false, follow: false },
   applicationName: "QuoteEasily",
 };

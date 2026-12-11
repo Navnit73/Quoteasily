@@ -27,6 +27,13 @@ export function formatQuoteNumber(format: string, seq: number, now = new Date())
 export const totalsFor = (q: Pick<QuoteSaveInput, "sections" | "taxRateBps" | "discount" | "deposit">) =>
   computeTotals({ sections: q.sections, taxRateBps: q.taxRateBps, discount: q.discount, deposit: q.deposit } as TotalsInput);
 
+/** "$960.56", or "$960.56 – $1,480.56" for a quote with good/better/best options. */
+export function priceLabel(q: Pick<QuoteSaveInput, "sections" | "taxRateBps" | "discount" | "deposit"> & { options?: { sections: unknown }[] | null }, fmt: (n: number) => string) {
+  if ((q.options?.length ?? 0) < 2) return fmt(totalsFor(q).total);
+  const ts = q.options!.map((o) => totalsFor({ ...q, sections: o.sections as QuoteSaveInput["sections"] }).total);
+  return `${fmt(Math.min(...ts))} – ${fmt(Math.max(...ts))}`;
+}
+
 const monthStart = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), 1);
 
 export async function createQuote(ctx: TenantCtx, org: Org, opts: { customerId?: string; templateId?: string } = {}) {
@@ -75,11 +82,22 @@ export async function saveQuote(ctx: TenantCtx, id: string, input: QuoteSaveInpu
   if (!existing) throw new NotFoundError();
   if (input.customerId && !(await customersRepo.exists(ctx, input.customerId))) throw new NotFoundError("Customer");
 
-  const totals = totalsFor(input);
-  const set: Record<string, unknown> = { ...input, customerId: input.customerId || undefined, validUntil: input.validUntil ? new Date(input.validUntil) : undefined, totals };
+  // Options: the chosen one (after acceptance) or the first one is the headline that sections/totals, lists and the PDF summary use.
+  const options = (input.options?.length ?? 0) >= 2 ? input.options! : [];
+  const picked = options.findIndex((o) => existing.selectedOptionId && o._id === String(existing.selectedOptionId));
+  const sections = options.length ? options[Math.max(picked, 0)].sections : input.sections;
+  const totals = totalsFor({ ...input, sections });
+  const set: Record<string, unknown> = {
+    ...input, sections, totals, customerId: input.customerId || undefined, validUntil: input.validUntil ? new Date(input.validUntil) : undefined,
+    options: options.map((o) => ({ ...o, totals: totalsFor({ ...input, sections: o.sections }) })),
+    selectedOptionId: options.length && picked >= 0 ? existing.selectedOptionId : undefined,
+  };
 
+  const changed = contentKey(existing) !== contentKey({ sections, totals });
+  // Once billed, the accepted scope and price are fixed; the invoice was made from them.
+  if (changed && ["invoiced", "paid"].includes(existing.status)) throw new QuoteClosedError("This quote has an invoice, so its items and prices are locked. Void the invoice to change them.");
   // Changing the agreed scope or price voids an existing signature (customer must re-approve).
-  if (existing.signature?.at && contentKey(existing) !== contentKey({ sections: input.sections, totals })) {
+  if (existing.signature?.at && changed) {
     Object.assign(set, { signature: undefined, acceptedAt: undefined, status: existing.sentAt ? "sent" : "draft" });
     await activityRepo.log(ctx, { entity: "quote", entityId: id, action: "signature_cleared" });
   }
@@ -97,6 +115,7 @@ export async function duplicateQuote(ctx: TenantCtx, org: Org, id: string) {
     $set: {
       title: `${src.title} (copy)`, sections: strip(src.sections), taxRateBps: src.taxRateBps, discount: src.discount, deposit: src.deposit,
       intro: src.intro, terms: src.terms, customerNotes: src.customerNotes, internalNotes: src.internalNotes, layout: src.layout, jobAddress: src.jobAddress, totals: src.totals,
+      options: (src.options ?? []).map((o) => ({ name: o.name, sections: strip(o.sections), totals: o.totals })),
     },
   });
 }
@@ -108,8 +127,8 @@ export async function markSent(ctx: TenantCtx, id: string, meta: Record<string, 
   const version = (q.versions?.length ?? 0) + 1;
   const status = ["draft", "expired"].includes(q.status) ? "sent" : q.status;
   const updated = await quotesRepo.update(ctx, id, {
-    $set: { status, sentAt: new Date(), version },
-    $push: { versions: { version, at: new Date(), sections: q.sections, totals: q.totals } },
+    $set: { status, sentAt: new Date(), version, followUpsSent: 0 }, // reminders restart from each send
+    $push: { versions: { version, at: new Date(), sections: q.sections, totals: q.totals, options: (q.options ?? []).map((o) => ({ name: o.name, sections: o.sections, totals: o.totals })) } },
   });
   await activityRepo.log(ctx, { entity: "quote", entityId: id, action: "sent", meta });
   return updated;
@@ -135,7 +154,7 @@ export class QuoteClosedError extends Error {
   constructor(msg = "This quote can no longer be changed.") { super(msg); }
 }
 
-export async function decide(token: string, d: { decision: "accept" | "decline"; name?: string; reason?: string; selectedOptionalIds: string[] }, client: Client) {
+export async function decide(token: string, d: { decision: "accept" | "decline"; name?: string; reason?: string; selectedOptionalIds: string[]; selectedOptionId?: string; signature?: string }, client: Client) {
   const q = await quotesRepo.byToken(token);
   if (!q) throw new NotFoundError();
   if (!["sent", "viewed"].includes(q.status)) throw new QuoteClosedError();
@@ -145,11 +164,19 @@ export async function decide(token: string, d: { decision: "accept" | "decline";
   if (d.decision === "accept") {
     if (!d.name?.trim()) throw new QuoteClosedError("Type your full name to accept.");
     const chosen = new Set(d.selectedOptionalIds);
-    for (const s of q.sections) for (const i of s.items) if (i.optional) i.selected = chosen.has(String(i._id));
+    const tick = (sections: typeof q.sections) => { for (const s of sections) for (const i of s.items) if (i.optional) i.selected = chosen.has(String(i._id)); };
+    if (q.options?.length) {
+      const opt = q.options.find((o) => String(o._id) === d.selectedOptionId);
+      if (!opt) throw new QuoteClosedError("Pick one of the options to accept.");
+      tick(opt.sections); // kept on the option too, so later builder saves don't read as a change
+      opt.totals = totalsFor({ sections: opt.sections as never, taxRateBps: q.taxRateBps, discount: q.discount as never, deposit: q.deposit as never }) as never;
+      q.set("sections", JSON.parse(JSON.stringify(opt.sections)));
+      q.selectedOptionId = opt._id;
+    } else tick(q.sections);
     q.totals = totalsFor({ sections: q.sections as never, taxRateBps: q.taxRateBps, discount: q.discount as never, deposit: q.deposit as never }) as never;
     q.status = "accepted";
     q.acceptedAt = new Date();
-    q.signature = { name: d.name.trim(), ip: client.ip, ua: client.ua, at: new Date() };
+    q.signature = { name: d.name.trim(), imageUrl: d.signature, ip: client.ip, ua: client.ua, at: new Date() };
   } else {
     q.status = "declined";
     q.declinedAt = new Date();

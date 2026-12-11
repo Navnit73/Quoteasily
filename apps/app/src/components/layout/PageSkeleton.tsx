@@ -49,16 +49,3 @@ export function DashboardSkeleton() {
     </div>
   );
 }
-
-export function BuilderSkeleton() {
-  return (
-    <div role="status" aria-label="Loading quote" className="flex min-h-dvh flex-col">
-      <div className="flex h-14 items-center gap-3 border-b bg-card px-4"><Skeleton className="size-8" /><Skeleton className="h-4 w-32" /></div>
-      <div className="mx-auto w-full max-w-3xl space-y-4 px-3 py-4 md:px-6">
-        <Skeleton className="h-14 w-full rounded-xl" />
-        <Skeleton className="h-11 w-full rounded-lg" />
-        {Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
-      </div>
-    </div>
-  );
-}

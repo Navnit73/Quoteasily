@@ -4,7 +4,7 @@ import { ZodError } from "zod";
 
 export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error: string; code?: string; fieldErrors?: Record<string, string> };
 
-const EXPECTED = ["NotFoundError", "ForbiddenError", "PlanLimitError", "RateLimitError", "QuoteClosedError", "ConflictError", "UserError"];
+const EXPECTED = ["NotFoundError", "ForbiddenError", "PlanLimitError", "RateLimitError", "QuoteClosedError", "ConflictError", "UserError", "InvoiceError", "TeamError", "IntegrationError"];
 
 /** Thrown for messages that are safe to show the user. */
 export class UserError extends Error {

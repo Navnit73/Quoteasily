@@ -10,3 +10,7 @@ export type Role = (typeof ROLES)[number];
 
 export const QUOTE_STATUSES = ["draft", "sent", "viewed", "accepted", "declined", "expired", "invoiced", "paid"] as const;
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
+export const INVOICE_STATUSES = ["draft", "sent", "partially_paid", "paid", "void"] as const;
+export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
+export const PAYMENT_METHODS = { cash: "Cash", check: "Check", card: "Card", ach: "Bank transfer", other: "Other" } as const;
+export type PaymentMethod = keyof typeof PAYMENT_METHODS;

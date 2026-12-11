@@ -6,9 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AuthState } from "./actions";
 
-type Props = { mode: "login" | "signup"; action: (s: AuthState, f: FormData) => Promise<AuthState>; googleAction?: () => Promise<void>; next?: string };
+type Props = { mode: "login" | "signup"; action: (s: AuthState, f: FormData) => Promise<AuthState>; googleAction?: () => Promise<void>; next?: string; defaultEmail?: string };
 
-export function AuthForm({ mode, action, googleAction, next }: Props) {
+export function AuthForm({ mode, action, googleAction, next, defaultEmail }: Props) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const signup = mode === "signup";
   return (
@@ -31,7 +31,7 @@ export function AuthForm({ mode, action, googleAction, next }: Props) {
         )}
         <div className="space-y-1.5">
           <Label htmlFor="email">Email</Label>
-          <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required aria-invalid={!!state?.fields?.email} />
+          <Input id="email" name="email" type="email" defaultValue={defaultEmail} autoComplete="email" inputMode="email" required aria-invalid={!!state?.fields?.email} />
           {state?.fields?.email && <p className="text-sm text-destructive">{state.fields.email}</p>}
         </div>
         <div className="space-y-1.5">

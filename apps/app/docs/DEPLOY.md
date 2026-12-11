@@ -38,7 +38,8 @@ Check `https://quoteasily.com` and `https://app.quoteasily.com/api/health` (`{"o
 - **Email (Resend):** verify the sending domain (SPF/DKIM DNS records), set `RESEND_API_KEY` and `EMAIL_FROM`.
 - **Google login (optional):** OAuth client redirect URI `https://app.quoteasily.com/api/auth/callback/google`; set `GOOGLE_CLIENT_ID/SECRET`.
 - **Uploads:** stored on the `uploads` volume by default. To use Cloudflare R2/S3 instead, fill the `S3_*` values (bucket with a public domain and CORS `PUT` from the app domain).
-- **Stripe (Phase 2):** webhook `https://app.quoteasily.com/api/webhooks/stripe`.
+- **Payments:** none. The app never takes money (no Stripe); contractors record what their customers paid them.
+- **Background jobs:** quote expiry and customer follow-up emails run hourly inside the app container (no cron needed). They need `RESEND_API_KEY` to send. Leave `JOBS_DISABLED` empty unless you run extra app replicas.
 
 ## 6. Database
 - MongoDB indexes are created automatically when the app starts (Mongoose `autoIndex`). Indexes removed from schemas are not dropped automatically; drop them by hand in `mongosh` when needed.

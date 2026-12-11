@@ -2,6 +2,7 @@ import { Quote, type QuoteDoc } from "@/models/Quote";
 import { Counter } from "@/models/ActivityLog";
 // populate("customerId") needs the Customer model registered; without this a fresh server crashes on /quotes
 import "@/models/Customer";
+import "@/models/User";
 import type { QuoteStatus } from "@/lib/constants";
 import type { TenantCtx } from "@/server/tenant";
 import { PAGE_SIZE, escapeRegex, isId, pageOf, scoped } from "./base";
@@ -15,8 +16,8 @@ export const quotesRepo = {
     if (opts.q) f.$or = [{ title: { $regex: escapeRegex(opts.q), $options: "i" } }, { number: { $regex: escapeRegex(opts.q), $options: "i" } }];
     const filter = scoped(ctx, f);
     const [items, total] = await Promise.all([
-      Quote.find(filter).select("number title status totals customerId updatedAt sentAt validUntil").sort({ updatedAt: -1 })
-        .skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).populate("customerId", "name").lean(),
+      Quote.find(filter).select("number title status totals customerId createdBy updatedAt sentAt validUntil").sort({ updatedAt: -1 })
+        .skip((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).populate("customerId", "name").populate("createdBy", "name email").lean(),
       Quote.countDocuments(filter),
     ]);
     return { items, total, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };

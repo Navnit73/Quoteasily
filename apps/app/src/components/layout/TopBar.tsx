@@ -1,9 +1,11 @@
 "use client";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import { Bell, Building2, ChevronDown, ChevronRight, CreditCard, House, LogOut, Users } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { markNotificationsSeenAction } from "@/app/(app)/notifications/actions";
+import { switchOrgAction } from "@/app/(app)/settings/team/actions";
+import { Bell, Building2, ChartColumn, Check, ChevronDown, ChevronRight, CreditCard, House, LogOut, Receipt, Users } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "./ThemeToggle";
 import { HelpButton } from "./HelpButton";
@@ -12,12 +14,12 @@ import { cn } from "@/lib/utils";
 import { timeAgo } from "@/lib/format";
 
 const LABEL: Record<string, string> = {
-  dashboard: "Dashboard", quotes: "Quotes", new: "New quote", customers: "Customers", "price-book": "Price book",
+  dashboard: "Dashboard", quotes: "Quotes", invoices: "Invoices", reports: "Reports", new: "New quote", customers: "Customers", "price-book": "Price book",
   assemblies: "Assemblies", templates: "Templates", settings: "Settings", business: "Business & branding", team: "Team",
   billing: "Billing", payments: "Payments", integrations: "Integrations", activity: "Activity", preview: "Preview",
 };
 // Mongo ids in the URL: name them by the list they belong to
-const ITEM: Record<string, string> = { quotes: "Quote", customers: "Customer" };
+const ITEM: Record<string, string> = { quotes: "Quote", customers: "Customer", invoices: "Invoice" };
 const HREF: Record<string, string> = { "/settings": "/settings/business" };
 
 export function crumbs(path: string) {
@@ -29,8 +31,8 @@ export function crumbs(path: string) {
   });
 }
 
-const EVENT: Record<string, string> = { viewed: "viewed", accepted: "accepted", declined: "declined", commented: "commented on" };
-type Notice = { id: string; quoteId: string; number: string; title: string; action: string; at: string };
+type Notice = { id: string; quoteId: string; text: string; title: string; at: string; unread: boolean };
+type Feed = { items: Notice[]; unread: number };
 
 // one spacing for every header menu: 6px frame, 10px side padding, 10px icon gap
 const menuItem = "h-9 gap-2.5 px-2.5 [&_svg]:text-muted-foreground";
@@ -40,32 +42,38 @@ const iconBtn = "flex size-11 items-center justify-center rounded-lg text-muted-
 
 function Notifications() {
   const router = useRouter();
-  const { data = [] } = useQuery<Notice[]>({ queryKey: ["notifications"], queryFn: () => fetch("/api/notifications").then((r) => r.json()), refetchInterval: 60_000 });
-  // shortcut: "seen" is per browser (localStorage), not per user; move to the server when notifications get read state
-  const [seen, setSeen] = useState(() => (typeof window === "undefined" ? "" : localStorage.getItem("notif-seen") ?? ""));
-  const unread = data.filter((n) => n.at > seen).length;
+  const qc = useQueryClient();
+  const { data } = useQuery<Feed>({ queryKey: ["notifications"], queryFn: () => fetch("/api/notifications").then((r) => r.json()), refetchInterval: 60_000 });
+  const items = data?.items ?? [];
+  const unread = data?.unread ?? 0;
+  // Read state lives on the server per user. The dots stay visible while the menu is open; the badge clears at once.
   const markSeen = (open: boolean) => {
-    if (!open || !data[0]) return;
-    localStorage.setItem("notif-seen", data[0].at);
-    setSeen(data[0].at);
+    if (!open || !unread) return;
+    qc.setQueryData<Feed>(["notifications"], (d) => (d ? { ...d, unread: 0 } : d));
+    void markNotificationsSeenAction();
   };
   return (
     <DropdownMenu onOpenChange={markSeen}>
       <DropdownMenuTrigger className={cn(iconBtn, "relative")} aria-label={unread ? `Notifications, ${unread} new` : "Notifications"}>
         <Bell className="size-4" />
-        {unread > 0 && <span className="absolute top-2.5 right-2.5 size-2 rounded-full bg-accent ring-2 ring-card md:top-1.5 md:right-1.5" aria-hidden />}
+        {unread > 0 && (
+          <span className="tabular absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-medium text-accent-foreground ring-2 ring-card md:top-0.5 md:right-0" aria-hidden>
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80 p-1.5">
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="px-2.5 pt-1.5 pb-2">Customer activity</DropdownMenuLabel>
-          {data.length === 0 && <p className="px-2.5 py-6 text-center text-sm text-muted-foreground">Views, accepts and comments from customers show up here</p>}
-          {data.map((n) => (
+          <DropdownMenuLabel className="px-2.5 pt-1.5 pb-2">Notifications</DropdownMenuLabel>
+          {items.length === 0 && <p className="px-2.5 py-6 text-center text-sm text-muted-foreground">Customer views, accepts and comments, follow-ups and expired quotes show up here</p>}
+          {items.map((n) => (
             <DropdownMenuItem key={n.id} onClick={() => router.push(`/quotes/${n.quoteId}`)} className="items-start gap-2.5 px-2.5 py-2">
-              <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.at > seen ? "bg-accent" : "bg-transparent")} aria-hidden />
+              <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.unread ? "bg-accent" : "bg-transparent")} aria-hidden />
               <span className="min-w-0 flex-1">
-                <span className="block truncate"><span className="font-medium">{n.number}</span> {EVENT[n.action] ?? n.action} by customer</span>
+                <span className={cn("block truncate", n.unread && "font-medium")}>{n.text}</span>
                 <span className="block truncate text-xs text-muted-foreground">{n.title ? `${n.title} · ` : ""}{timeAgo(n.at)}</span>
               </span>
+              {n.unread && <span className="sr-only">(new)</span>}
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
@@ -74,7 +82,7 @@ function Notifications() {
   );
 }
 
-export type HeaderUser = { name: string; email: string; role: string };
+export type HeaderUser = { name: string; email: string; role: string; orgId: string; orgs: { id: string; name: string; role: string }[] };
 
 function Profile({ user, signOutAction }: { user: HeaderUser; signOutAction: () => Promise<void> }) {
   const router = useRouter();
@@ -94,7 +102,24 @@ function Profile({ user, signOutAction }: { user: HeaderUser; signOutAction: () 
             <span className="mt-1.5 block font-normal capitalize">{user.role}</span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
+        {user.orgs.length > 1 && (
+          <>
+            <DropdownMenuSeparator className={menuSep} />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="px-2.5 pt-1 pb-1.5">Switch business</DropdownMenuLabel>
+              {user.orgs.map((o) => (
+                <DropdownMenuItem key={o.id} className={menuItem} onClick={() => o.id !== user.orgId && void switchOrgAction(o.id)}>
+                  <span className="min-w-0 flex-1 truncate">{o.name}</span>
+                  {o.id === user.orgId && <Check className="text-primary" aria-label="current" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+          </>
+        )}
         <DropdownMenuSeparator className={menuSep} />
+        {/* phones have no sidebar and the bottom tabs are full: reach these from here */}
+        <DropdownMenuItem className={cn(menuItem, "md:hidden")} onClick={() => router.push("/invoices")}><Receipt /> Invoices</DropdownMenuItem>
+        {(user.role === "owner" || user.role === "admin") && <DropdownMenuItem className={cn(menuItem, "md:hidden")} onClick={() => router.push("/reports")}><ChartColumn /> Reports</DropdownMenuItem>}
         <DropdownMenuItem className={menuItem} onClick={() => router.push("/settings/business")}><Building2 /> Business & branding</DropdownMenuItem>
         <DropdownMenuItem className={menuItem} onClick={() => router.push("/settings/team")}><Users /> Team</DropdownMenuItem>
         <DropdownMenuItem className={menuItem} onClick={() => router.push("/settings/billing")}><CreditCard /> Billing</DropdownMenuItem>

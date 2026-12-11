@@ -11,5 +11,5 @@ export function timeAgo(d: Date | string) {
 }
 
 export const ACTIVITY_LABEL: Record<string, string> = {
-  created: "created", sent: "sent", viewed: "viewed by customer", accepted: "accepted", declined: "declined", commented: "got a comment", signature_cleared: "edited after signing (signature cleared)",
+  created: "created", sent: "sent", viewed: "viewed by customer", accepted: "accepted", declined: "declined", commented: "got a comment", signature_cleared: "edited after signing (signature cleared)", expired: "expired", follow_up_sent: "follow-up emailed to customer", invoiced: "invoiced", payment_recorded: "payment recorded", payment_removed: "payment removed", voided: "voided",
 };

@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { getTenant, requireRole } from "@/server/tenant";
 import { run, UserError } from "@/server/action";
-import { createQuote, duplicateQuote, markSent, saveQuote, totalsFor } from "@/server/services/quotes";
+import { createQuote, duplicateQuote, markSent, priceLabel, saveQuote } from "@/server/services/quotes";
 import { quotesRepo } from "@/server/repositories/quotes";
 import { customersRepo } from "@/server/repositories/customers";
 import { quoteSaveSchema } from "@/lib/validators";
@@ -72,7 +72,7 @@ export async function sendQuoteAction(id: string, input: unknown) {
     const url = `${await appUrl()}/q/${q.publicToken}`;
     const mail = quoteEmail({
       businessName: t.org.name, brandColor: t.org.brandColor ?? "#2563eb", customerName: customer?.name, quoteNumber: q.number, title: q.title,
-      total: money(t.org)(totalsFor(q as never).total), validUntil: q.validUntil?.toLocaleDateString(t.org.locale ?? "en-US", { dateStyle: "medium" }), message, url,
+      total: priceLabel(q as never, money(t.org)), validUntil: q.validUntil?.toLocaleDateString(t.org.locale ?? "en-US", { dateStyle: "medium" }), message, url,
     });
     const sent = await sendEmail({ to, ...mail, replyTo: t.org.email ?? undefined, fromName: t.org.name });
     await markSent(t, id, { channel: "email", to });

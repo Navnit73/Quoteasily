@@ -64,7 +64,7 @@ export function AddItemSheet({ open, onOpenChange, onAdd, m, defaultMarkupBps }:
               <Search className="pointer-events-none absolute top-3.5 left-7 size-4 text-muted-foreground" />
               <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your price book" className="pl-9" />
             </div>
-            <div className="flex-1 overflow-y-auto px-4 pb-6">
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
               <button onClick={addCustom} className="mt-3 flex w-full items-center gap-3 rounded-lg border border-dashed px-3 py-3 text-left hover:border-primary">
                 <PenLine className="size-5 text-primary" />
                 <span><span className="block font-medium">{q.trim() ? `Add "${q.trim()}" as a custom line` : "Custom line"}</span><span className="text-sm text-muted-foreground">Type your own description and price</span></span>

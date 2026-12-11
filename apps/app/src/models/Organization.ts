@@ -25,11 +25,22 @@ const OrganizationSchema = new Schema(
     defaultTerms: { type: String, maxlength: 5000 },
     defaultPaymentSchedule: [{ _id: false, label: String, percentBps: Number }],
     quoteNumberFormat: { type: String, default: "Q-{YYYY}-{0001}" },
-    stripeAccountId: String,
+    followUpsEnabled: { type: Boolean, default: true },
+    // Private calendar feed (quote expiry, invoice due dates). The token is the only key, so it can be reset.
+    calendarToken: { type: String, index: { unique: true, sparse: true } },
+    // Outgoing webhooks (Zapier "Catch Hook" and the like), signed with each hook's secret.
+    webhooks: [{
+      url: { type: String, required: true, maxlength: 500 },
+      secret: { type: String, required: true },
+      events: [String],
+      active: { type: Boolean, default: true },
+      lastStatus: Number, // HTTP status of the last delivery, 0 = network error
+      lastError: String,
+      lastAt: Date,
+    }], // email customers 3 and 7 days after sending if they haven't answered
     subscription: {
       plan: { type: String, enum: ["free", "pro", "team"], default: "free" },
       status: { type: String, enum: ["active", "trialing", "past_due", "canceled"], default: "active" },
-      stripeCustomerId: String,
       currentPeriodEnd: Date,
     },
   },

@@ -3,15 +3,12 @@ import { PageBody, PageHeader } from "@/components/layout/Page";
 import { SettingsNav, SETTINGS } from "../nav";
 
 const COPY: Record<string, string> = {
-  team: "Invite estimators and admins, set roles and see who wrote each quote. Arrives in Phase 3.",
-  billing: "Free, Pro ($19/mo) and Team ($49/mo) plans with a 14-day Pro trial and a self-serve customer portal. Arrives in Phase 2.",
-  payments: "Connect Stripe to collect deposits and payments from customers at acceptance. Arrives in Phase 2.",
-  integrations: "QuickBooks Online export, Google Calendar and Zapier/webhooks. Arrives in Phase 3.",
+  billing: "QuoteEasily is free for now: unlimited quotes and every feature.",
 };
 
 export default async function SettingsSection({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
-  if (!SETTINGS.some(([k]) => k === section) || section === "business") notFound();
+  if (!SETTINGS.some(([k]) => k === section) || section === "business" || section === "team" || section === "integrations") notFound();
   return (
     <>
       <PageHeader title="Settings" />

@@ -6,6 +6,7 @@ const MembershipSchema = new Schema(
     userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
     organizationId: orgRef,
     role: { type: String, enum: ROLES, required: true, default: "owner" },
+    notificationsSeenAt: Date, // header bell: events after this are unread (per user, so it follows them across devices)
   },
   { timestamps: true },
 );

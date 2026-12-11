@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { FileText, Users, Plus, BookOpen, Settings, LayoutDashboard, Boxes, LayoutTemplate } from "lucide-react";
+import { FileText, Users, Plus, BookOpen, Settings, LayoutDashboard, Boxes, LayoutTemplate, Receipt, ChartColumn } from "lucide-react";
 import { Logo } from "./Logo";
 import { TopBar, type HeaderUser } from "./TopBar";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,9 @@ const TABS = [
 const SIDEBAR = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/quotes", label: "Quotes", icon: FileText },
+  { href: "/invoices", label: "Invoices", icon: Receipt },
   { href: "/customers", label: "Customers", icon: Users },
+  { href: "/reports", label: "Reports", icon: ChartColumn, managers: true },
   { href: "/price-book", label: "Price book", icon: BookOpen },
   { href: "/assemblies", label: "Assemblies", icon: Boxes },
   { href: "/templates", label: "Templates", icon: LayoutTemplate },
@@ -46,7 +48,7 @@ export function AppShell({ orgName, user, signOutAction, children }: { orgName: 
           <Plus className="size-4" /> New quote
         </Link>
         <nav className="mt-6 flex flex-col gap-1" aria-label="Main">
-          {SIDEBAR.map(({ href, label, icon: Icon }) => (
+          {SIDEBAR.filter((i) => !("managers" in i) || user.role === "owner" || user.role === "admin").map(({ href, label, icon: Icon }) => (
             <Link key={href} href={href} onClick={tap(href)} aria-current={active(path, href) ? "page" : undefined}
               className={cn("relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring", active(current, href) ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground before:absolute before:inset-y-2.5 before:left-0 before:w-0.5 before:rounded-full before:bg-sidebar-primary" : "hover:bg-sidebar-accent/60 hover:text-white")}>
               <Icon className="size-4" /> {label}

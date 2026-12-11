@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { Download, Phone, Mail, Globe, CheckCircle2, XCircle, Clock } from "lucide-react";
 import { auth } from "@/auth";
 import { connectDb } from "@/lib/db";
-import { recordView, totalsFor } from "@/server/services/quotes";
+import { recordView } from "@/server/services/quotes";
 import { Organization } from "@/models/Organization";
 import { Customer } from "@/models/Customer";
 import { Membership } from "@/models/Membership";
@@ -30,11 +30,22 @@ export default async function PublicQuotePage({ params }: { params: Promise<{ to
   const [org, customer] = await Promise.all([Organization.findById(q.organizationId).lean(), q.customerId ? Customer.findOne({ _id: q.customerId, organizationId: q.organizationId }).lean() : null]);
   if (!org) notFound();
   const m = money(org);
-  const totals = totalsFor(q as never);
   const fmt = (d?: Date | null) => (d ? d.toLocaleDateString(org.locale ?? "en-US", { dateStyle: "long", timeZone: org.timezone ?? undefined }) : undefined);
   const brand = org.brandColor ?? "#2563eb";
   const open = ["sent", "viewed"].includes(q.status) && !(q.validUntil && q.validUntil < new Date());
-  const optional = q.sections.flatMap((s) => s.items.filter((i) => i.optional).map((i) => ({ id: String(i._id), description: i.description, amount: lineTotal(i) })));
+  // One "variant" per good/better/best option, or just the quote itself. After acceptance only the chosen lines remain.
+  const shared = { taxRateBps: q.taxRateBps ?? 0, discount: q.discount?.value ? { type: q.discount.type as "percent" | "fixed", value: q.discount.value } : null, deposit: q.deposit?.value ? { type: q.deposit.type as "percent" | "fixed", value: q.deposit.value } : null };
+  const asVariant = (id: string, name: string, sections: typeof q.sections) => ({
+    id, name,
+    panel: <Sections sections={sections} m={m} />,
+    optional: sections.flatMap((s) => s.items.filter((i) => i.optional).map((i) => ({ id: String(i._id), description: i.description, amount: lineTotal(i) }))),
+    initialSelected: sections.flatMap((s) => s.items.filter((i) => i.optional && i.selected).map((i) => String(i._id))),
+    calc: { ...shared, sections: sections.map((s) => ({ items: s.items.map((i) => ({ id: String(i._id), qty: i.qty, unitPrice: i.unitPrice, unitCost: 0, taxable: i.taxable, optional: i.optional })) })) },
+  });
+  const variants = q.options?.length && q.status !== "accepted"
+    ? q.options.map((o) => asVariant(String(o._id), o.name ?? "Option", o.sections))
+    : [asVariant("quote", q.title, q.sections)];
+  const initialVariant = Math.max(0, variants.findIndex((v) => v.id === String(q.selectedOptionId)));
 
   return (
     <main className="min-h-dvh bg-background pb-16">
@@ -70,30 +81,9 @@ export default async function PublicQuotePage({ params }: { params: Promise<{ to
         {q.status === "declined" && <Banner icon={<XCircle className="size-5 text-destructive" />} title="Quote declined" body={`Declined on ${fmt(q.declinedAt)}. Contact ${org.name} if you'd like an updated quote.`} />}
         {(q.status === "expired" || (["sent", "viewed"].includes(q.status) && !open)) && <Banner icon={<Clock className="size-5 text-warning" />} title="This quote has expired" body={`Ask ${org.name} for an updated quote.`} />}
 
-        {q.sections.filter((s) => s.items.some((i) => !i.optional)).map((s) => (
-          <section key={String(s._id)} className="mt-4 overflow-hidden rounded-xl border bg-card">
-            <h2 className="border-b px-5 py-3 font-medium">{s.title}</h2>
-            <ul className="divide-y">
-              {s.items.filter((i) => !i.optional).map((i) => (
-                <li key={String(i._id)} className="flex justify-between gap-4 px-5 py-3">
-                  <div className="min-w-0">
-                    <p>{i.description}</p>
-                    <p className="tabular text-sm text-muted-foreground">{Number(i.qty.toFixed(2))} {UNIT_LABEL[i.unit as Unit]} × {m(i.unitPrice)}</p>
-                    {i.notes && <p className="text-sm text-muted-foreground">{i.notes}</p>}
-                    {i.photoUrls?.length > 0 && <div className="mt-2 flex gap-2">{i.photoUrls.map((u) => <a key={u} href={u} target="_blank"><img src={u} alt="" className="size-16 rounded-lg border object-cover" /></a>)}</div>}
-                  </div>
-                  <p className="tabular shrink-0 font-medium">{m(lineTotal(i))}</p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-
         <PublicQuoteActions
-          token={token} open={open} status={q.status} brand={brand}
-          optional={optional} initialSelected={optional.filter((o) => q.sections.some((s) => s.items.some((i) => String(i._id) === o.id && i.selected))).map((o) => o.id)}
-          calc={{ sections: q.sections.map((s) => ({ items: s.items.map((i) => ({ id: String(i._id), qty: i.qty, unitPrice: i.unitPrice, unitCost: 0, taxable: i.taxable, optional: i.optional })) })), taxRateBps: q.taxRateBps ?? 0, discount: q.discount?.value ? { type: q.discount.type as "percent" | "fixed", value: q.discount.value } : null, deposit: q.deposit?.value ? { type: q.deposit.type as "percent" | "fixed", value: q.deposit.value } : null }}
-          currency={org.currency ?? "USD"} locale={org.locale ?? "en-US"} serverTotal={totals.total}
+          token={token} open={open} status={q.status} brand={brand} variants={variants} initialVariant={initialVariant}
+          currency={org.currency ?? "USD"} locale={org.locale ?? "en-US"}
           comments={(q.comments ?? []).map((c) => ({ from: c.from ?? "customer", body: c.body ?? "", at: c.at?.toISOString() ?? "" }))}
         />
 
@@ -102,6 +92,31 @@ export default async function PublicQuotePage({ params }: { params: Promise<{ to
         <p className="mt-8 text-center text-xs text-muted-foreground">Sent with QuoteEasily</p>
       </div>
     </main>
+  );
+}
+
+function Sections({ sections, m }: { sections: { _id?: unknown; title?: string | null; items: { _id?: unknown; description: string; qty: number; unit?: string | null; unitPrice: number; optional?: boolean | null; notes?: string | null; photoUrls?: string[] | null }[] }[]; m: (n: number) => string }) {
+  return (
+    <>
+      {sections.filter((s) => s.items.some((i) => !i.optional)).map((s) => (
+        <section key={String(s._id)} className="mt-4 overflow-hidden rounded-xl border bg-card">
+          <h2 className="border-b px-5 py-3 font-medium">{s.title}</h2>
+          <ul className="divide-y">
+            {s.items.filter((i) => !i.optional).map((i) => (
+              <li key={String(i._id)} className="flex justify-between gap-4 px-5 py-3">
+                <div className="min-w-0">
+                  <p>{i.description}</p>
+                  <p className="tabular text-sm text-muted-foreground">{Number(i.qty.toFixed(2))} {UNIT_LABEL[i.unit as Unit]} × {m(i.unitPrice)}</p>
+                  {i.notes && <p className="text-sm text-muted-foreground">{i.notes}</p>}
+                  {(i.photoUrls?.length ?? 0) > 0 && <div className="mt-2 flex gap-2">{i.photoUrls!.map((u) => <a key={u} href={u} target="_blank"><img src={u} alt="" className="size-16 rounded-lg border object-cover" /></a>)}</div>}
+                </div>
+                <p className="tabular shrink-0 font-medium">{m(lineTotal(i))}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </>
   );
 }
 

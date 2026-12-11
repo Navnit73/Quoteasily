@@ -81,6 +81,7 @@ pnpm db:indexes   # sync Mongo indexes; run against production after deploys tha
   - Page content fades in once via the `enter` class on `PageBody`. No looping or decorative animation; `animate-spin` only on real loading.
   - One easing (`--ease-out`), 150ms for feedback. Name transition properties, never `transition-all`.
   - Each route segment shows a skeleton (`components/layout/PageSkeleton.tsx` via `loading.tsx`) shaped like the real page; `(app)/error.tsx` offers Try again.
+  - Don't add a `loading.tsx` under `quotes/[id]`: it made every Base UI id in the builder mismatch on hydration. The builder uses the shared `(app)/loading.tsx`.
   - Icons: lucide only, stroke 1.75 set once by `LucideProvider` in `app/providers.tsx`; decorative icons are auto `aria-hidden`, icon-only buttons need an `aria-label`.
 - Prefer native `<select>` on forms, for phone pickers.
 - Money uses the `tabular` class. Status chips use `components/quote/StatusBadge`.
@@ -118,12 +119,16 @@ See `.env.example`. Locally, `.env.local` is enough with only `MONGODB_URI` and 
 
 ## Roadmap status
 - **Phase 1 done:** auth, onboarding with trade packs, dashboard, customers, price book with CSV, quote builder, PDF in 3 layouts, send flows, public page with accept and decline.
-- **Next is Phase 2:**
-  - drawn e-signature and a signed-PDF email
-  - Stripe Connect deposits behind a `PaymentProvider` interface
-  - good/better/best options (the `Quote.options` schema already exists)
-  - automated follow-ups and expiry jobs
-  - quote → invoice (the `Invoice` and `Payment` models already exist)
-  - notifications
+- **Phase 2 done (2026-12-11):** good/better/best options, drawn signature with signed-PDF emails, automatic follow-ups and expiry (hourly in-process job, `server/services/jobs.ts`), invoices with hand-recorded payments, server-side notification read state.
+- **Decided 2026-12-11: no Stripe and no payment collection.** Customers pay contractors directly; payments are only recorded. No paid plans for now: the free plan has every feature (`lib/limits.ts`).
+- **Phase 3 done (2026-12-11):** team invites and roles with a business switcher (`server/services/team.ts`), Reports (`server/services/reports.ts`), integrations: QuickBooks CSV, calendar .ics feed, signed webhooks (`server/services/integrations.ts`).
+- Phase 3 rules to keep:
+  - `getTenant()` honors the `qe_org` cookie only when the user has that membership. Never read an org id from anywhere else.
+  - Webhooks go out from `activityRepo.log()` (fire and forget). New events: map the action in `EVENT_FOR` and add it to `WEBHOOK_EVENTS`. Never deliver to a URL that skipped `assertPublicUrl()`.
+  - Reports, exports, integrations and team management are owner/admin only.
+- Phase 2 rules to keep:
+  - Options: `sections`/`totals` always hold the headline option (the accepted one, else the first). Never compute totals from `options` without the shared tax/discount/deposit.
+  - An invoiced or paid quote's items and prices are locked (`saveQuote` throws); the invoice is a copy, not a live view.
+  - Jobs must claim work with a conditional update before side effects (emails), so overlapping runs are safe.
 - Deferred items and every assumption: `docs/ASSUMPTIONS.md`. Update it when you make a new product decision.
 - Add a `CHANGELOG.md` entry and a "what to test manually" list per phase.

@@ -25,6 +25,9 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
             <h2 className="font-medium">Acceptance record</h2>
             <dl className="mt-2 grid grid-cols-[120px_1fr] gap-y-1">
               <dt className="text-muted-foreground">Signed by</dt><dd>{q.signature.name}</dd>
+              {q.signature.imageUrl?.startsWith("data:image/png;base64,") && (
+                <><dt className="text-muted-foreground">Signature</dt><dd><img src={q.signature.imageUrl} alt={`Signature of ${q.signature.name}`} className="h-16 rounded-md border bg-white" /></dd></>
+              )}
               <dt className="text-muted-foreground">When</dt><dd>{fmt(q.signature.at)}</dd>
               <dt className="text-muted-foreground">IP address</dt><dd>{q.signature.ip ?? "—"}</dd>
               <dt className="text-muted-foreground">Device</dt><dd className="break-all">{q.signature.ua ?? "—"}</dd>

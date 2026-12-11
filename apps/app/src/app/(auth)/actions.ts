@@ -10,6 +10,9 @@ import { User } from "@/models/User";
 
 export type AuthState = { error?: string; fields?: Record<string, string> } | undefined;
 
+/** Same-site paths only, so a crafted link can't send people to another website after sign-up. */
+const safeNext = (v: FormDataEntryValue | null) => (typeof v === "string" && v.startsWith("/") && !v.startsWith("//") ? v : undefined);
+
 const clientIp = async () => (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
 
 export async function loginAction(_: AuthState, form: FormData): Promise<AuthState> {
@@ -17,7 +20,7 @@ export async function loginAction(_: AuthState, form: FormData): Promise<AuthSta
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   try {
     await rateLimit(`login:${await clientIp()}:${parsed.data.email}`, 8, 60);
-    await signIn("credentials", { ...parsed.data, redirectTo: String(form.get("next") || "/dashboard") });
+    await signIn("credentials", { ...parsed.data, redirectTo: safeNext(form.get("next")) ?? "/dashboard" });
   } catch (e) {
     if (e instanceof RateLimitError) return { error: e.message };
     if (e instanceof AuthError) return { error: "Email or password is incorrect." };
@@ -36,7 +39,8 @@ export async function signupAction(_: AuthState, form: FormData): Promise<AuthSt
   await connectDb();
   if (await User.exists({ email: parsed.data.email })) return { error: "An account with this email already exists. Log in instead." };
   await User.create({ name: parsed.data.name, email: parsed.data.email, passwordHash: await bcrypt.hash(parsed.data.password, 11) });
-  await signIn("credentials", { email: parsed.data.email, password: parsed.data.password, redirectTo: "/onboarding" });
+  // an invited person goes back to their invite instead of setting up a new business
+  await signIn("credentials", { email: parsed.data.email, password: parsed.data.password, redirectTo: safeNext(form.get("next")) ?? "/onboarding" });
 }
 
 export async function googleAction() {

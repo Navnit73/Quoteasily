@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { FileText, Search } from "lucide-react";
 import { getTenant } from "@/server/tenant";
 import { quotesRepo } from "@/server/repositories/quotes";
+import { Membership } from "@/models/Membership";
 import { PageBody, PageHeader, EmptyState } from "@/components/layout/Page";
 import { StatusBadge } from "@/components/quote/StatusBadge";
 import { LinkButton } from "@/components/ui/link-button";
@@ -17,7 +18,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
   const t = await getTenant();
   const sp = await searchParams;
   const status = QUOTE_STATUSES.includes(sp.status as QuoteStatus) ? (sp.status as QuoteStatus) : undefined;
-  const { items, page, pages, total } = await quotesRepo.list(t, { status, q: sp.q, page: Number(sp.page) });
+  const [{ items, page, pages, total }, teamSize] = await Promise.all([quotesRepo.list(t, { status, q: sp.q, page: Number(sp.page) }), Membership.countDocuments({ organizationId: t.orgId })]);
   const m = money(t.org);
   const filters = ["all", "draft", "sent", "viewed", "accepted", "declined", "expired"] as const;
 
@@ -46,12 +47,14 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
           <ul className="divide-y rounded-xl border bg-card">
             {items.map((q) => {
               const customer = q.customerId as unknown as { name?: string } | undefined;
+              const author = q.createdBy as unknown as { name?: string; email?: string } | undefined;
+              const by = teamSize > 1 && author ? ` · by ${(author.name || author.email || "").split(/[\s@]/)[0]}` : ""; // who wrote it, once there is a team
               return (
                 <li key={String(q._id)}>
                   <Link href={`/quotes/${q._id}`} className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-muted/50 active:bg-muted">
                     <div className="min-w-0">
                       <p className="truncate font-medium">{q.title}</p>
-                      <p className="truncate text-sm text-muted-foreground">{q.number} · {customer?.name ?? "No customer"} · {timeAgo(q.updatedAt)}</p>
+                      <p className="truncate text-sm text-muted-foreground">{q.number} · {customer?.name ?? "No customer"}{by} · {timeAgo(q.updatedAt)}</p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <span className="tabular font-medium">{m(q.totals?.total ?? 0)}</span>

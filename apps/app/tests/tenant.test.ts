@@ -8,8 +8,11 @@ import { createQuote, saveQuote, duplicateQuote, markSent, recordView, decide, f
 import { customersRepo } from "@/server/repositories/customers";
 import { priceBookRepo } from "@/server/repositories/priceBook";
 import { quotesRepo } from "@/server/repositories/quotes";
-import { PlanLimitError } from "@/lib/limits";
 import type { QuoteSaveInput } from "@/lib/validators";
+import { createInvoiceFromQuote, recordPayment, deletePayment, voidInvoice } from "@/server/services/invoices";
+import { invoicesRepo } from "@/server/repositories/invoices";
+import { createInvite, listTeam, revokeInvite } from "@/server/services/team";
+import { Invite } from "@/models/Invite";
 
 let A: { orgId: string; userId: string }, B: { orgId: string; userId: string };
 let orgA: Awaited<ReturnType<typeof createOrganization>>;
@@ -41,6 +44,29 @@ describe("onboarding", () => {
 });
 
 describe("tenant isolation", () => {
+  it("keeps team invites inside their own org", async () => {
+    const { invite } = await createInvite({ ...A, role: "owner" }, "new-hire@example.com", "estimator");
+    expect((await listTeam(B)).invites).toHaveLength(0);
+    await revokeInvite({ ...B, role: "owner" }, String(invite._id));
+    expect((await Invite.findById(invite._id).lean())!.revokedAt).toBeUndefined();
+  });
+
+  it("keeps invoices and payments inside their own org", async () => {
+    const q = await createQuote(A, orgA.toObject());
+    await saveQuote(A, String(q._id), input(q, { sections: [{ title: "Panel", items: [line("200A panel", 1, 250000)] }] }));
+    await markSent(A, String(q._id), {});
+    await decide(q.publicToken, { decision: "accept", name: "Pat", selectedOptionalIds: [] }, {});
+    const inv = await createInvoiceFromQuote(A, String(q._id));
+    const { payment } = await recordPayment(A, String(inv._id), { amount: 500, method: "cash" });
+    expect(await invoicesRepo.get(B, String(inv._id))).toBeNull();
+    expect((await invoicesRepo.list(B)).total).toBe(0);
+    expect(await invoicesRepo.payments(B, String(inv._id))).toHaveLength(0);
+    await expect(createInvoiceFromQuote(B, String(q._id))).rejects.toThrow(/not found/);
+    await expect(recordPayment(B, String(inv._id), { amount: 100, method: "cash" })).rejects.toThrow(/not found/);
+    await expect(deletePayment(B, String(payment._id))).rejects.toThrow(/not found/);
+    await expect(voidInvoice(B, String(inv._id))).rejects.toThrow(/not found/);
+  });
+
   it("never returns or changes another org's records by id", async () => {
     const cust = await customersRepo.create(A, { name: "Jane Hartley" });
     const quote = await createQuote(A, orgA.toObject());
@@ -83,12 +109,12 @@ describe("quotes", () => {
     expect(saved?.totals).toMatchObject({ subtotal: 145000, tax: 11963, total: 156963, deposit: 39241 });
   });
 
-  it("enforces the free plan monthly limit server-side", async () => {
+  it("lets the free plan create quotes without a monthly cap (no billing yet)", async () => {
     const u = await User.create({ email: "c@example.com" });
     const org = await createOrganization(String(u._id), { businessName: "Free Co", trades: ["painting"], currency: "USD", taxRateBps: 0 });
     const ctx = { orgId: String(org._id) };
-    for (let i = 0; i < 5; i++) await createQuote(ctx, org.toObject());
-    await expect(createQuote(ctx, org.toObject())).rejects.toBeInstanceOf(PlanLimitError);
+    for (let i = 0; i < 6; i++) await createQuote(ctx, org.toObject());
+    expect(await quotesRepo.countSince(ctx, new Date(0))).toBe(6);
   });
 
   it("duplicates a quote with a new number and token", async () => {
