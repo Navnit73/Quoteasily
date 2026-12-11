@@ -44,7 +44,7 @@ npm run check:pages  # page-cap, duplicate-keyword, link and title-length checks
 ### Brand
 - Colors: cobalt `#2450f0` (primary), safety amber `#ffb224` (accent), ink `#0f1729`, paper `#f5f7fb`. Flat UI: no gradients, glows or decorative backgrounds. The owner rejected the concentric-arc background.
 - Fonts: Instrument Sans (UI and headings, weight 500), JetBrains Mono (prices and meta).
-- The logo mark ("Q" with an approval-check tail) is defined once in `src/lib/brand.tsx`. `src/app/icon.svg` is a static copy; update both together.
+- The logo mark (document with quote marks and a lightning badge) is one image, shared with the app. Its sizes: `src/app/icon.png` (512), `apple-icon.png` (180, opaque white for iOS), `favicon.ico` (16/32/48), `public/logo.png` (512, Organization schema and OG cards), `public/brand/mark.png` (96, header via `Mark` in `src/lib/brand.tsx`). `apps/app` uses the same files (`src/app/*`, `public/assets/mark.png`). Regenerate all of them together.
 
 ### SEO plumbing (all in `src/app/`)
 - `sitemap.ts` and `robots.ts`

@@ -13,8 +13,8 @@ export function AuthForm({ mode, action, googleAction, next, defaultEmail }: Pro
   const signup = mode === "signup";
   return (
     <>
-      <h1 className="text-xl font-semibold">{signup ? "Create your account" : "Log in"}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{signup ? "Free plan, no credit card. Send your first quote in minutes." : "Welcome back."}</p>
+      <h1 className="text-2xl font-medium">{signup ? "Create your account" : "Log in to QuoteEasily"}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{signup ? "Free plan, no credit card. Send your first quote in minutes." : "Welcome back. Your quotes, customers and price book are where you left them."}</p>
       {googleAction && (
         <form action={googleAction} className="mt-6">
           <Button type="submit" variant="outline" className="w-full">Continue with Google</Button>
