@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 };
 
 const FAQS = [
-  { q: "What is contractor quoting software?", a: "It's software that turns your materials, labor and markup into a professional, priced quote that clients can approve and pay a deposit on online." },
+  { q: "What is contractor quoting software?", a: "It's software that turns your materials, labor and markup into a professional, priced quote that clients can review and sign online." },
   { q: "Which trades does Quoteasily support?", a: "Electricians, plumbers, HVAC, roofers, builders, remodelers, landscapers, painters, concrete and specialty contractors, plus service and manufacturing businesses." },
-  { q: "Is there a free plan?", a: "Yes. Start free with a monthly quote allowance and no credit card. Upgrade when you need unlimited quotes, payments and team features." },
+  { q: "Is there a free plan?", a: "Yes. Start free with a monthly quote allowance and no credit card. Upgrade when you need unlimited quotes, invoices and team features." },
   { q: "Do I need to install anything?", a: "No. Quoteasily runs in any browser on phone, tablet or desktop." },
 ];
 
@@ -26,7 +26,7 @@ export default function Home() {
       <Hero
         eyebrow="Contractor quoting software"
         h1="Contractor Quoting Software That Wins the Job First"
-        sub="Price the job, send a branded quote, and get it signed with a deposit, all before your competitor calls back."
+        sub="Price the job, send a branded quote, and get it signed online, all before you leave the driveway."
         job="remodel"
       />
       <Pains
@@ -56,11 +56,11 @@ export default function Home() {
         </div>
       </section>
       <Features
-        title="Everything between the site visit and the deposit"
+        title="Everything between the site visit and the signature"
         items={[
           { t: "Price book & assemblies", d: "Your materials, labor and markup saved once, reused on every quote." },
-          { t: "Good / better / best options", d: "Let clients choose the tier. Average job value goes up." },
-          { t: "E-signature & deposits", d: "Approve, sign and pay from one link, on any phone." },
+          { t: "Good / better / best options", d: "Put up to four versions of the job on one quote and let clients choose the one that fits." },
+          { t: "E-signature and deposit terms", d: "Clients review and sign from one link on any phone, with the deposit due printed on the quote." },
           { t: "Quote to invoice", d: "Approved quotes become invoices with one click." },
         ]}
       />

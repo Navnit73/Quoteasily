@@ -5,9 +5,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { markNotificationsSeenAction } from "@/app/(app)/notifications/actions";
 import { switchOrgAction } from "@/app/(app)/settings/team/actions";
-import { Bell, Building2, ChartColumn, Check, ChevronDown, ChevronRight, CreditCard, House, LogOut, Receipt, Users } from "lucide-react";
+import { Bell, Building2, ChartColumn, Check, ChevronDown, ChevronRight, CreditCard, House, LogOut, Receipt, Users, Zap } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "./ThemeToggle";
+import { LinkButton } from "@/components/ui/link-button";
 import { HelpButton } from "./HelpButton";
 import { CONTAINER } from "./Page";
 import { cn } from "@/lib/utils";
@@ -82,7 +83,7 @@ function Notifications() {
   );
 }
 
-export type HeaderUser = { name: string; email: string; role: string; orgId: string; orgs: { id: string; name: string; role: string }[] };
+export type HeaderUser = { name: string; email: string; role: string; orgId: string; orgs: { id: string; name: string; role: string }[]; canUpgrade: boolean };
 
 function Profile({ user, signOutAction }: { user: HeaderUser; signOutAction: () => Promise<void> }) {
   const router = useRouter();
@@ -132,7 +133,8 @@ function Profile({ user, signOutAction }: { user: HeaderUser; signOutAction: () 
 
 /** Thin app header: breadcrumbs, theme, notifications, account. */
 export function TopBar({ user, signOutAction }: { user: HeaderUser; signOutAction: () => Promise<void> }) {
-  const items = crumbs(usePathname());
+  const pathname = usePathname();
+  const items = crumbs(pathname);
   return (
     <header className="sticky top-0 z-30 border-b bg-card">
       <div className={cn(CONTAINER, "flex h-14 items-center gap-2")}>
@@ -153,6 +155,9 @@ export function TopBar({ user, signOutAction }: { user: HeaderUser; signOutActio
             ))}
           </ol>
         </nav>
+        {user.canUpgrade && pathname !== "/settings/billing" && (
+          <LinkButton href="/settings/billing" variant="accent" size="sm" className="mr-1 px-3"><Zap /> Upgrade</LinkButton>
+        )}
         <ThemeToggle />
         <HelpButton />
         <Notifications />

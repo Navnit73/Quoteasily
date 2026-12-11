@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Self-contained server run by PM2 on the VPS (scripts/deploy.sh): node .next/standalone/server.js
   output: "standalone",
+  // Swapped-out keyword pages keep their links and rankings by pointing at the page that replaced them.
+  async redirects() {
+    return [{ source: "/ai-quoting-software", destination: "/good-better-best-quoting-software", permanent: true }];
+  },
   async headers() {
     return [
       {

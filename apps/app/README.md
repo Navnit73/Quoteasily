@@ -13,7 +13,7 @@ pnpm seed                          # optional demo data: demo@quoteasily.com / d
 pnpm dev                           # terminal 2: http://localhost:3001
 ```
 
-No external accounts are needed for development: emails land in `.dev-mail/`, uploads in `public/uploads/`.
+No external accounts are needed for development: emails land in `.dev-mail/`, uploads in `public/uploads/`. Billing is the one exception (see below); without it the app runs and the Billing page says billing isn't set up.
 
 ## Scripts
 
@@ -27,6 +27,25 @@ No external accounts are needed for development: emails land in `.dev-mail/`, up
 | `pnpm db:dev` | Local MongoDB for development |
 | `pnpm seed` | Demo org with all trade packs and sample quotes |
 | `pnpm db:indexes` | Create/update MongoDB indexes (run after deploys) |
+
+## Plans and billing
+
+Free: 10 quotes a month, 1 person. Pro: unlimited quotes, follow-ups, good/better/best options, invoices. Team: Pro plus up to 5 people, Reports and Integrations. Limits live in `src/lib/limits.ts` and are enforced on the server only.
+
+Subscriptions go through [Dodo Payments](https://docs.dodopayments.com):
+
+- **Settings, Billing** (owners and admins): Upgrade opens Dodo checkout; switching between Pro and Team is prorated in place; Manage billing opens the Dodo customer portal (card, receipts, cancel). Free businesses' owners and admins also get an Upgrade button in the header.
+- **Webhook** `POST /api/payments/webhook`: the only code that writes a business's `subscription`. It verifies the Standard Webhooks signature, matches the business by the `orgId` checkout metadata (then by subscription id) and ignores out-of-order events.
+- Dodo's `past_due` grace period keeps access; `on_hold`, `paused`, `cancelled` and `expired` drop to Free limits. Downgrades never remove existing work.
+
+| Variable | Value |
+|---|---|
+| `DODO_PAYMENTS_API_KEY` | API key from the Dodo dashboard |
+| `DODO_PAYMENTS_WEBHOOK_KEY` | Signing secret of the webhook endpoint |
+| `DODO_PAYMENTS_ENVIRONMENT` | `live_mode` in production; anything else means test mode |
+| `DODO_PRODUCT_PRO`, `DODO_PRODUCT_TEAM` | Product ids of the two subscriptions |
+
+Use a `dodo_test_` key locally; a live key charges real cards. In the Dodo dashboard, the webhook endpoint is `https://app.quoteasily.com/api/payments/webhook`, subscribed to the `subscription.*` events.
 
 ## Docs
 - [docs/PLAN.md](docs/PLAN.md): folder structure, conventions and schemas

@@ -14,7 +14,7 @@ export function GET() {
   const body = [
     "# Quoteasily",
     "",
-    "> Contractor quoting software. Build priced, branded quotes in minutes, get e-signatures and collect deposits online.",
+    "> Contractor quoting software. Build priced, branded quotes in minutes, get them e-signed online and turn accepted quotes into invoices.",
     "",
     `- [Home](${SITE.url}): Contractor quoting software for every trade`,
     `- [Pricing](${SITE.url}/pricing): Free, Pro and Team plans`,

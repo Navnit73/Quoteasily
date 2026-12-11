@@ -3,16 +3,14 @@ import { JOBS, type JobKey } from "@/lib/site";
 const money = (n: number) =>
   n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const whole = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-
 const TIMELINE = [
   ["Sent", "2:02 pm"],
   ["Viewed", "2:09 pm"],
   ["Signed", "2:14 pm"],
-  ["Deposit paid", "2:15 pm"],
+  ["Signed PDF sent", "2:14 pm"],
 ] as const;
 
-// The hero "moment": a real-looking quote, signed and paid, rendered in code
+// The hero "moment": a real-looking quote, viewed and signed, rendered in code
 export function QuoteMockup({ job }: { job: JobKey }) {
   const { client, title, items } = JOBS[job];
   const subtotal = items.reduce((s, [, q, , p]) => s + q * p, 0);
@@ -85,7 +83,7 @@ export function QuoteMockup({ job }: { job: JobKey }) {
                 <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${last ? "bg-ok" : "bg-ink/25"}`} />
                 <span>
                   <span className={`block text-xs font-medium ${last ? "text-ok" : ""}`}>{label}</span>
-                  <span className="font-mono text-xs text-muted">{last ? `${whole(total * 0.3)} · ${time}` : time}</span>
+                  <span className="font-mono text-xs text-muted">{time}</span>
                 </span>
               </li>
             );

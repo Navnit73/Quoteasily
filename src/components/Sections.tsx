@@ -70,7 +70,7 @@ export function Features({ items, title }: { items: Item[]; title: string }) {
 const STEPS: Item[] = [
   { t: "Price it", d: "Pick items from your price book or start from a trade template." },
   { t: "Send it", d: "Text or email a branded quote link. See the moment it's opened." },
-  { t: "Get the yes", d: "The client signs and pays the deposit online. Turn it into an invoice in one click." },
+  { t: "Get the yes", d: "The client accepts and signs online from any phone, and you both get the signed PDF." },
 ];
 
 export function Steps() {
@@ -90,10 +90,62 @@ export function Steps() {
   );
 }
 
-export function Faqs({ items }: { items: { q: string; a: string }[] }) {
+const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+
+/** A real sample quote for the page's trade, priced from the app's starter price book. */
+export function WorkedExample({ title, intro, lines, note }: { title: string; intro: string; lines: [desc: string, qty: number, unit: string, price: number][]; note: string }) {
+  const subtotal = lines.reduce((sum, [, qty, , price]) => sum + Math.round(qty * price * 100), 0) / 100;
+  return (
+    <section className="mx-auto max-w-4xl px-5 py-16 sm:py-24">
+      <Heading kicker="Worked example" title={title} />
+      <p className="-mt-4 mb-6 max-w-2xl leading-7 text-muted">{intro}</p>
+      <div className="overflow-x-auto rounded-xl border border-line">
+        <table className="w-full min-w-[520px] text-left text-sm">
+          <thead className="bg-paper text-muted">
+            <tr><th className="px-4 py-3 font-medium">Line</th><th className="px-4 py-3 text-right font-medium">Qty</th><th className="px-4 py-3 text-right font-medium">Unit price</th><th className="px-4 py-3 text-right font-medium">Total</th></tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {lines.map(([desc, qty, unit, price]) => (
+              <tr key={desc}>
+                <td className="px-4 py-3">{desc}</td>
+                <td className="px-4 py-3 text-right font-mono tabular-nums">{qty.toLocaleString("en-US")} {unit}</td>
+                <td className="px-4 py-3 text-right font-mono tabular-nums">{usd(price)}</td>
+                <td className="px-4 py-3 text-right font-mono tabular-nums">{usd(Math.round(qty * price * 100) / 100)}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot><tr className="border-t border-ink font-medium"><td className="px-4 py-3" colSpan={3}>Subtotal, before tax</td><td className="px-4 py-3 text-right font-mono tabular-nums">{usd(subtotal)}</td></tr></tfoot>
+        </table>
+      </div>
+      <p className="mt-4 text-sm leading-6 text-muted">{note}</p>
+    </section>
+  );
+}
+
+// "[text](/slug)" in guide copy becomes an internal link
+function withLinks(text: string) {
+  return text.split(/(\[[^\]]+\]\(\/[^)]*\))/).map((part, i) => {
+    const m = part.match(/^\[([^\]]+)\]\((\/[^)]*)\)$/);
+    return m ? <Link key={i} href={m[2]} className="text-brand-dark underline underline-offset-2">{m[1]}</Link> : part;
+  });
+}
+
+/** Practical, page-specific advice: how to price this kind of job. */
+export function Guide({ title, body }: { title: string; body: string[] }) {
+  return (
+    <section className="bg-paper">
+      <div className="mx-auto max-w-3xl px-5 py-16 sm:py-24">
+        <Heading kicker="Pricing guide" title={title} />
+        <div className="space-y-5 text-[17px] leading-8 text-ink/85">{body.map((p, i) => <p key={i}>{withLinks(p)}</p>)}</div>
+      </div>
+    </section>
+  );
+}
+
+export function Faqs({ items, title = "Questions, answered" }: { items: { q: string; a: string }[]; title?: string }) {
   return (
     <section className="mx-auto max-w-3xl px-5 py-16 sm:py-20">
-      <h2 className="mb-8 text-center font-display text-3xl font-medium tracking-[-0.02em]">Questions, answered</h2>
+      <h2 className="mb-8 text-center font-display text-3xl font-medium tracking-[-0.02em]">{title}</h2>
       <div className="divide-y divide-line rounded-xl border border-line">
         {items.map((f) => (
           <details key={f.q} className="group p-5">

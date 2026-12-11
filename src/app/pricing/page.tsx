@@ -17,12 +17,12 @@ const PLANS = [
 ];
 
 const INCLUDED = [
-  ["Branded quotes", "Your logo, colors, terms and payment schedule on every quote you send."],
+  ["Branded quotes", "Your logo, colors, terms and deposit on every quote you send."],
   ["E-signature", "Clients approve and sign from any phone, with a timestamped record of every approval."],
   ["Price book", "Save your materials, labor rates and markups once and reuse them on every job."],
   ["View tracking", "See when a client opens your quote so you can follow up at the right moment."],
   ["Mobile quoting", "Works in any phone browser, so you can price the job before you leave the site."],
-  ["Your data, exportable", "Export quotes, clients and price books to CSV or PDF whenever you like."],
+  ["Your data, exportable", "Export your price book and customers to CSV, and download any quote as a PDF."],
 ] as const;
 
 const FAQS = [
@@ -58,7 +58,7 @@ export default function Pricing() {
             <h2 className="font-display text-[28px] leading-tight font-medium tracking-[-0.02em] sm:text-4xl">Every plan includes</h2>
             <p className="mt-4 leading-7 text-muted">
               The free plan is a working quoting tool, not a trial. Upgrade when you send more quotes than the free
-              allowance, want to take card payments, or bring your crew and office staff onto one account.
+              allowance, want follow-ups, options and invoices, or bring your crew and office staff onto one account.
             </p>
           </div>
           <dl className="grid gap-x-10 sm:grid-cols-2">

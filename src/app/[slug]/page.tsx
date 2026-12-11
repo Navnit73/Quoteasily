@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PAGES, getPage, label, pageTitle } from "@/lib/pages";
 import { SITE } from "@/lib/site";
-import { Hero, Pains, Features, Steps, Faqs, Related, CtaBand, JsonLd, faqSchema, appSchema, breadcrumbSchema } from "@/components/Sections";
+import { Hero, Pains, Features, Steps, Faqs, Related, CtaBand, WorkedExample, Guide, JsonLd, faqSchema, appSchema, breadcrumbSchema } from "@/components/Sections";
 
 
 export function generateStaticParams() {
@@ -32,10 +32,12 @@ export default async function LandingPage({ params }: PageProps<"/[slug]">) {
       <JsonLd data={faqSchema(page.faqs)} />
       <JsonLd data={breadcrumbSchema([[kw, `/${page.slug}`]])} />
       <Hero eyebrow={kw} h1={page.h1} sub={page.sub} job={page.job} />
-      <Pains items={page.pains} title="What's costing you jobs right now" />
-      <Features items={page.features} title={`Everything you need in ${page.keyword}`} />
-      <Steps />
-      <Faqs items={page.faqs} />
+      <Pains items={page.pains} title={page.headings?.pains ?? "What's costing you jobs right now"} />
+      <Features items={page.features} title={page.headings?.features ?? "What you get with Quoteasily"} />
+      {page.example && <WorkedExample {...page.example} />}
+      {page.guide && <Guide {...page.guide} />}
+      {!page.example && <Steps />}
+      <Faqs items={page.faqs} title={page.headings?.faqs} />
       <Related slugs={page.related} />
       <CtaBand title="Send your next quote with Quoteasily" />
     </>

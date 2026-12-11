@@ -1,37 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quoteasily
 
-## Getting Started
+Quoting software for contractors: build a quote on your phone, send it before you leave the job, and get it signed online.
 
-First, run the development server:
+This repo holds two independent Next.js projects. They share nothing at build time: each has its own package manager, lockfile, Next version and process.
+
+| Path | What | Domain | Stack | Package manager | Dev port |
+|---|---|---|---|---|---|
+| `/` | Marketing site (SEO landing pages, pricing, legal pages) | quoteasily.com | Next 16, Tailwind v4 | npm | 3000 |
+| [`apps/app/`](apps/app/README.md) | The SaaS app (quote builder, invoices, team, billing) | app.quoteasily.com | Next 15.5, MongoDB, Auth.js, Dodo Payments | pnpm | 3001 |
+
+## Marketing site
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # only needed for the contact form
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Command | What it does |
+|---|---|
+| `npm run build` | Production build (must pass before deploy) |
+| `npm run lint` | ESLint |
+| `npm run check:pages` | Page cap (40), duplicate keywords, links and title lengths |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- All page copy lives in `src/lib/pages.ts`; one template (`src/app/[slug]/page.tsx`) renders every keyword page.
+- Trust and legal pages (about, contact, FAQ, privacy, terms) are listed in `src/lib/trust.ts`.
+- A new root-level path must also be added to `KNOWN` in `src/proxy.ts`, or it returns 404.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## App
 
-## Learn More
+See [apps/app/README.md](apps/app/README.md) for setup, scripts and billing.
 
-To learn more about Next.js, take a look at the following resources:
+## Plans
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Plan | Price | Includes |
+|---|---|---|
+| Free | $0 | 10 quotes a month, 1 person, e-signature, branded PDFs |
+| Pro | $50/month | Unlimited quotes, automatic follow-ups, good/better/best options, invoices |
+| Team | $79/month | Everything in Pro, up to 5 people with roles, reports, integrations |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Subscriptions are billed through Dodo Payments (merchant of record). Prices must match in three places: the Dodo products, `src/app/pricing/page.tsx` and `apps/app/src/app/(app)/settings/billing/BillingPanel.tsx`.
 
-## Deploy on Vercel
+## Brand assets
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The mark (a document with quote marks and a lightning badge) is one source image exported at every size both sites need: `icon.png`, `apple-icon.png` and `favicon.ico` in each `src/app/`, `public/logo.png` (PNG, for structured data and social cards) and `public/brand/logo.webp` here, and `apps/app/public/assets/` in the app. Regenerate them together.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# Quoteasily
+## Deployment
+
+Both projects run on one shared VPS with PM2 and nginx (no Docker). Every push to `main` runs the checks in GitHub Actions, then runs `scripts/deploy.sh` on the server (build both, reload PM2, health checks, automatic rollback). Secrets live only in `.env.production` on the server.
+
+- `ecosystem.config.cjs`: the two PM2 processes
+- `deploy/nginx/quoteasily.conf`: the nginx site
+- Full runbook: [apps/app/docs/DEPLOY.md](apps/app/docs/DEPLOY.md)
+
+Never commit `.env*` files other than `.env.example`.

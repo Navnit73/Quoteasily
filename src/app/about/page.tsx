@@ -26,7 +26,7 @@ export default function About() {
         <h2>What Quoteasily does</h2>
         <p>Quoteasily is a web app at <a href={SITE.appUrl}>app.quoteasily.com</a>. You build a quote from your own price book, send it, and your customer accepts it online. There is nothing to install: it runs in the browser on your phone or computer.</p>
         <ul>
-          <li><strong>Price book and assemblies.</strong> Save the materials, labor and markups you quote most, and bundle them into reusable assemblies. Import and export them as CSV.</li>
+          <li><strong>Price book and assemblies.</strong> Save the materials, labor and markups you quote most, and add the assemblies from your trade pack in one tap. Import and export the price book as CSV.</li>
           <li><strong>Quote builder.</strong> Sections, line items, tax, discount and deposit, with totals that update as you type. Offer good, better and best options on the same quote.</li>
           <li><strong>Send and track.</strong> Send by email, or share the link by text or WhatsApp. You can see when your customer has opened it.</li>
           <li><strong>Online acceptance.</strong> Your customer reviews the quote on their phone, accepts or declines, and signs with their finger. A signed PDF is emailed to you, and to your customer when you have their email on file.</li>
