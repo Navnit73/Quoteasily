@@ -78,7 +78,7 @@ export function PublicQuoteActions({ token, open, brand, optional, initialSelect
             <p className="text-xs text-muted-foreground">By accepting, you agree to the work, price ({m(totals.total)}) and terms on this quote. We record your name, the time and your device.</p>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" onClick={() => setMode("idle")}>Cancel</Button>
-              <Button disabled={pending || name.trim().length < 2} onClick={() => submit("accept")} style={{ backgroundColor: brand }} className="text-white">{pending ? "Saving…" : "Accept"}</Button>
+              <Button pending={pending} disabled={name.trim().length < 2} onClick={() => submit("accept")} style={{ backgroundColor: brand }} className="text-white">Accept</Button>
             </div>
           </div>
         )}
@@ -87,7 +87,7 @@ export function PublicQuoteActions({ token, open, brand, optional, initialSelect
             <div className="space-y-1.5"><Label htmlFor="why">Reason (optional)</Label><Textarea id="why" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. went with another option, timing, budget" /></div>
             <div className="grid grid-cols-2 gap-2">
               <Button variant="outline" onClick={() => setMode("idle")}>Cancel</Button>
-              <Button variant="destructive" disabled={pending} onClick={() => submit("decline")}>{pending ? "Saving…" : "Decline quote"}</Button>
+              <Button variant="destructive" pending={pending} onClick={() => submit("decline")}>Decline quote</Button>
             </div>
           </div>
         )}

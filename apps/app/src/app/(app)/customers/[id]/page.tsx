@@ -22,7 +22,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <PageHeader title={c.name} description={c.company ?? undefined} actions={<LinkButton variant="accent" href={`/quotes/new?customer=${id}`}>New quote</LinkButton>} />
-      <PageBody className="grid gap-6 md:grid-cols-[3fr_2fr]">
+      <PageBody className="grid md:grid-cols-[3fr_2fr]">
         <section className="rounded-xl border bg-card p-4 md:p-6">
           <CustomerForm id={id} defaults={{ name: c.name, email: c.email ?? "", phone: c.phone ?? "", company: c.company ?? "", notes: c.notes ?? "", address: { line1: a?.line1 ?? "", city: a?.city ?? "", region: a?.region ?? "", postalCode: a?.postalCode ?? "" } }} />
           <div className="mt-6 border-t pt-4"><DeleteCustomer id={id} /></div>
@@ -33,7 +33,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
             <ul className="divide-y rounded-xl border bg-card">
               {items.map((q) => (
                 <li key={String(q._id)}>
-                  <Link href={`/quotes/${q._id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-muted/50">
+                  <Link href={`/quotes/${q._id}`} className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-muted/50 active:bg-muted">
                     <span className="min-w-0 truncate"><span className="font-medium">{q.number}</span> {q.title}</span>
                     <span className="flex shrink-0 items-center gap-2"><span className="tabular">{m(q.totals?.total ?? 0)}</span><StatusBadge status={q.status as QuoteStatus} /></span>
                   </Link>

@@ -24,7 +24,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHeader title="Quotes" actions={<LinkButton variant="accent" href="/quotes/new">New quote</LinkButton>} />
-      <PageBody className="space-y-4">
+      <PageBody>
         <form className="relative">
           <Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground" />
           <input name="q" defaultValue={sp.q} placeholder="Search by title or number" className="h-11 w-full rounded-lg border bg-card pr-3 pl-9" />
@@ -48,7 +48,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: Promi
               const customer = q.customerId as unknown as { name?: string } | undefined;
               return (
                 <li key={String(q._id)}>
-                  <Link href={`/quotes/${q._id}`} className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-muted/50">
+                  <Link href={`/quotes/${q._id}`} className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-muted/50 active:bg-muted">
                     <div className="min-w-0">
                       <p className="truncate font-medium">{q.title}</p>
                       <p className="truncate text-sm text-muted-foreground">{q.number} · {customer?.name ?? "No customer"} · {timeAgo(q.updatedAt)}</p>

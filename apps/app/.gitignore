@@ -1,51 +1,14 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# App-only ignores. Shared rules (node_modules, build output, .env*, logs, OS and editor files) live in the root .gitignore.
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
-.env*
-
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# local dev data
+# ---- Local dev data ----
+# MongoDB data from `pnpm db:dev`
 .mongo-data/
+# emails written instead of sent when RESEND_API_KEY is unset
 .dev-mail/
+# local uploads (logos, line photos) when S3 is not configured
 public/uploads/
-!.env.example
 
-# test output
-test-results/
-playwright-report/
+# ---- Secrets ----
+# repeated here so the app stays safe even if moved out of this repo
+.env*
+!.env.example

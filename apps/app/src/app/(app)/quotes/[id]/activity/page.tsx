@@ -19,7 +19,7 @@ export default async function ActivityPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <PageHeader title={`${q.number} activity`} description={q.title} actions={<LinkButton variant="outline" href={`/quotes/${id}`}>Back to quote</LinkButton>} />
-      <PageBody className="space-y-6">
+      <PageBody>
         {q.signature?.at && (
           <section className="rounded-xl border bg-card p-4 text-sm">
             <h2 className="font-medium">Acceptance record</h2>

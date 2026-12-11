@@ -16,7 +16,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title="Customers" actions={<AddCustomerButton />} />
-      <PageBody className="space-y-4">
+      <PageBody>
         <form className="relative">
           <Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground" />
           <input name="q" defaultValue={sp.q} placeholder="Search name, email, phone or company" className="h-11 w-full rounded-lg border bg-card pr-3 pl-9" />
@@ -27,7 +27,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           <ul className="divide-y rounded-xl border bg-card">
             {items.map((c) => (
               <li key={String(c._id)}>
-                <Link href={`/customers/${c._id}`} className="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-muted/50">
+                <Link href={`/customers/${c._id}`} className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-muted/50 active:bg-muted">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{c.name}</p>
                     <p className="truncate text-sm text-muted-foreground">{[c.company, c.phone, c.email].filter(Boolean).join(" · ") || "No contact details"}</p>

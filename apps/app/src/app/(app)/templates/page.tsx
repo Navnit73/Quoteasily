@@ -13,7 +13,7 @@ export default async function TemplatesPage() {
   return (
     <>
       <PageHeader title="Templates" description="Start new quotes with sections, lines and terms already filled in." actions={<LinkButton variant="accent" href="/quotes/new">New quote</LinkButton>} />
-      <PageBody className="space-y-3">
+      <PageBody>
         {list.length === 0 ? <EmptyState icon={<LayoutTemplate className="size-8" />} title="No templates" body="Templates come with your trade pack." /> : list.map((tp) => (
           <div key={String(tp._id)} className="rounded-xl border bg-card p-4">
             <p className="font-medium">{tp.name}</p>

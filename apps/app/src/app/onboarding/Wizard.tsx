@@ -121,7 +121,7 @@ export function Wizard() {
         {step < 2 ? (
           <Button onClick={() => setStep(step + 1)} disabled={!canNext} className="flex-1">Continue</Button>
         ) : (
-          <Button variant="accent" onClick={finish} disabled={pending} className="flex-1">{pending ? "Setting up…" : "Create my first quote"}</Button>
+          <Button variant="accent" onClick={finish} pending={pending} className="flex-1">Create my first quote</Button>
         )}
       </div>
     </div>

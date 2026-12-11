@@ -16,7 +16,7 @@ export default async function PriceBookPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title="Price book" description="Your materials, labor and services with cost and sell price" />
-      <PageBody className="space-y-4">
+      <PageBody>
         <form className="relative">
           <Search className="pointer-events-none absolute top-3.5 left-3 size-4 text-muted-foreground" />
           <input name="q" defaultValue={sp.q} placeholder="Search items, categories or SKU" className="h-11 w-full rounded-lg border bg-card pr-3 pl-9" />

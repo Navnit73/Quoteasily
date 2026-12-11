@@ -1,8 +1,8 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Repo-wide ignores. The app (apps/app) has its own .gitignore for its local data.
 
-# dependencies
-/node_modules
-/.pnp
+# ---- Dependencies ----
+node_modules/
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -10,36 +10,54 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# ---- Build output ----
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
 
-# next.js
-/.next/
-/out/
+# ---- Tests ----
+coverage/
+test-results/
+playwright-report/
 
-# production
-/build
-
-# misc
-.DS_Store
+# ---- Secrets ----
+# Every .env file stays local; only the documented templates are committed.
+.env*
+!.env.example
 *.pem
+*.key
 
-# debug
+# ---- Deploy (VPS) ----
+# deploy/.env holds production secrets; backups hold customer data.
+deploy/.env
+deploy/backups/
+
+# ---- Logs ----
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# ---- OS and editors ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
 
-# vercel
+# ---- Hosting ----
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# VPS deploy secrets and backups
-deploy/.env
-deploy/backups/
+# ---- Local tool output ----
+# browser screenshots and snapshots from Playwright MCP
+.playwright-mcp/
+# personal Claude Code settings (the shared .claude/settings.json stays committable)
+.claude/settings.local.json
+# generated knowledge graph
+graphify-out/

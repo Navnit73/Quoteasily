@@ -27,27 +27,36 @@ export default async function Dashboard() {
 
   return (
     <>
-      <PageHeader title="Dashboard" description={t.org.name} actions={<LinkButton variant="accent" href="/quotes/new">New quote</LinkButton>} />
-      <PageBody className="space-y-6">
+      <PageHeader title="Dashboard" description={t.org.name} actions={<LinkButton variant="accent" href="/quotes/new" className="md:hidden">New quote</LinkButton>} />
+      <PageBody>
         {total === 0 ? (
           <EmptyState icon={<FileText className="size-8" />} title="No quotes yet" body="Build your first quote on your phone in a few minutes, then send it before you leave the job." action={<LinkButton variant="accent" href="/quotes/new">Create a quote</LinkButton>} />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {[
-                ["Open pipeline", m(pipeline), `${n("sent") + n("viewed")} quotes waiting`],
-                ["Won", m((stats.accepted?.value ?? 0) + (stats.invoiced?.value ?? 0) + (stats.paid?.value ?? 0)), `${won} accepted`],
-                ["Win rate", decided ? `${Math.round((won / decided) * 100)}%` : "—", `${decided} decided`],
-                ["Drafts", String(n("draft")), "not sent yet"],
-              ].map(([label, value, sub]) => (
-                <div key={label} className="rounded-xl border bg-card p-4">
-                  <p className="text-sm text-muted-foreground">{label}</p>
-                  <p className="tabular mt-2 text-2xl font-semibold">{value}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <section className="col-span-2 flex flex-col rounded-xl border border-sidebar-border bg-sidebar p-6 text-white lg:row-span-2">
+                <p className="flex items-center gap-2 text-sm text-sidebar-foreground"><span className="size-2 rounded-full bg-accent" aria-hidden />Open pipeline</p>
+                <p className="tabular mt-4 text-4xl font-medium md:text-5xl">{m(pipeline)}</p>
+                <p className="mt-2 text-sm text-sidebar-foreground">{n("sent") + n("viewed")} quotes sent and waiting on the customer</p>
+                <div className="mt-6 flex flex-wrap items-center gap-2 lg:mt-auto lg:pt-6">
+                  <LinkButton href="/quotes?status=viewed" className="bg-white text-[#0f1729] hover:bg-white/90">Follow up on viewed quotes</LinkButton>
+                  <LinkButton href="/quotes" variant="ghost" className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-white">All quotes</LinkButton>
                 </div>
+              </section>
+              {[
+                ["Won", m((stats.accepted?.value ?? 0) + (stats.invoiced?.value ?? 0) + (stats.paid?.value ?? 0)), `${won} accepted`, "/quotes?status=accepted"],
+                ["Win rate", decided ? `${Math.round((won / decided) * 100)}%` : "—", `of ${decided} decided`, "/quotes"],
+                ["Viewed", String(n("viewed")), "opened, no reply yet", "/quotes?status=viewed"],
+                ["Drafts", String(n("draft")), "not sent yet", "/quotes?status=draft"],
+              ].map(([label, value, sub, href]) => (
+                <Link key={label} href={href} className="pressable rounded-xl border bg-card p-5 outline-none hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-ring">
+                  <p className="text-sm text-muted-foreground">{label}</p>
+                  <p className="tabular mt-3 text-2xl font-medium">{value}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
+                </Link>
               ))}
             </div>
-            <div className="grid gap-6 md:grid-cols-[2fr_3fr]">
+            <div className="grid gap-4 md:grid-cols-[2fr_3fr]">
               <section className="rounded-xl border bg-card p-4">
                 <h2 className="font-medium">Quotes by status</h2>
                 <ul className="mt-3 divide-y">

@@ -12,7 +12,7 @@ export default async function BusinessSettings() {
   return (
     <>
       <PageHeader title="Settings" />
-      <PageBody className="space-y-6">
+      <PageBody>
         <SettingsNav current="business" />
         <BusinessForm canEdit={t.role === "owner" || t.role === "admin"} initial={{
           name: o.name, logoUrl: o.logoUrl ?? "", brandColor: o.brandColor ?? "#2563eb", pdfLayout: (o.pdfLayout ?? "classic") as "classic",

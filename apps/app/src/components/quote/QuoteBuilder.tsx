@@ -15,6 +15,7 @@ import { StatusBadge } from "./StatusBadge";
 import { LineItemRow } from "./LineItemRow";
 import { AddItemSheet } from "./AddItemSheet";
 import { CustomerPicker } from "./CustomerPicker";
+import { HelpButton } from "@/components/layout/HelpButton";
 import { TotalsBar } from "./TotalsBar";
 import { SendSheet } from "./SendSheet";
 import { currencySymbol } from "@/components/MoneyInput";
@@ -125,6 +126,7 @@ export function QuoteBuilder({ initial, org, initialCustomer, publicUrl }: { ini
           <Button variant="outline" onClick={() => nav(async () => router.push(`/quotes/${q._id}/preview`))}><Eye /> Preview</Button>
           <Button variant="accent" onClick={() => setSending(true)}><Send /> Send</Button>
         </div>
+        <HelpButton />
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="More actions" />}><MoreVertical /></DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52">

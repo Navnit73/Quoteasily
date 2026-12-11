@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HelpButton } from "@/components/layout/HelpButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Download } from "lucide-react";
@@ -21,6 +22,7 @@ export default async function PreviewPage({ params, searchParams }: { params: Pr
       <header className="flex h-14 items-center gap-2 border-b bg-card px-2 md:px-4">
         <Link href={`/quotes/${id}`} aria-label="Back to quote" className="flex size-11 items-center justify-center rounded-lg hover:bg-muted"><ArrowLeft className="size-5" /></Link>
         <p className="min-w-0 flex-1 truncate font-medium">{q.number} preview</p>
+        <HelpButton />
         <a href={`/api/pdf/${id}?layout=${layout}&download`} className="flex h-10 items-center gap-2 rounded-lg border px-3 text-sm font-medium"><Download className="size-4" /> PDF</a>
       </header>
       <nav className="flex gap-2 border-b bg-card px-3 py-2" aria-label="Layout">

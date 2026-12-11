@@ -1,5 +1,7 @@
 import { Quote, type QuoteDoc } from "@/models/Quote";
 import { Counter } from "@/models/ActivityLog";
+// populate("customerId") needs the Customer model registered; without this a fresh server crashes on /quotes
+import "@/models/Customer";
 import type { QuoteStatus } from "@/lib/constants";
 import type { TenantCtx } from "@/server/tenant";
 import { PAGE_SIZE, escapeRegex, isId, pageOf, scoped } from "./base";

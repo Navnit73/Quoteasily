@@ -16,7 +16,7 @@ export default async function AssembliesPage() {
   return (
     <>
       <PageHeader title="Assemblies" description="Reusable bundles of lines. Insert them from the quote builder's Add item sheet." />
-      <PageBody className="space-y-3">
+      <PageBody>
         {list.length === 0 ? <EmptyState icon={<Boxes className="size-8" />} title="No assemblies" body="Assemblies come with your trade pack. Building your own arrives in a later phase." /> : list.map((a) => (
           <details key={String(a._id)} className="rounded-xl border bg-card">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-4 font-medium">{a.name}<span className="text-sm font-normal text-muted-foreground">{a.items.length} lines{a.variables?.length ? ` · asks for ${a.variables.map((v) => v.label?.toLowerCase()).join(", ")}` : ""}</span></summary>

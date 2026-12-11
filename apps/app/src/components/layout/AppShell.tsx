@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { FileText, Users, Plus, BookOpen, Settings, LayoutDashboard, Boxes, LayoutTemplate, LogOut } from "lucide-react";
+import { FileText, Users, Plus, BookOpen, Settings, LayoutDashboard, Boxes, LayoutTemplate } from "lucide-react";
 import { Logo } from "./Logo";
+import { TopBar, type HeaderUser } from "./TopBar";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -24,31 +26,40 @@ const SIDEBAR = [
 
 const active = (path: string, href: string) => (href === "/quotes" ? path === "/quotes" || (path.startsWith("/quotes/") && path !== "/quotes/new") : path.startsWith(href.replace(/\/business$/, "")));
 
-export function AppShell({ orgName, signOutAction, children }: { orgName: string; signOutAction: () => Promise<void>; children: React.ReactNode }) {
+export function AppShell({ orgName, user, signOutAction, children }: { orgName: string; user: HeaderUser; signOutAction: () => Promise<void>; children: React.ReactNode }) {
   const path = usePathname();
+  // Highlight the tapped item at once, before the next page has loaded; it settles when the URL changes.
+  const [tapped, setTapped] = useState<{ href: string; from: string }>();
+  const current = tapped && tapped.from === path ? tapped.href : path;
+  const tap = (href: string) => (e: React.MouseEvent) => {
+    if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) && href !== path) setTapped({ href, from: path });
+  };
   const inBuilder = /^\/quotes\/[a-f0-9]{24}/.test(path);
+  // builder and PDF preview have their own top bars; the quote activity page uses the shared one
+  const ownBar = inBuilder && !path.endsWith("/activity");
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r bg-sidebar p-4 md:flex">
-        <Link href="/dashboard" className="px-2 py-1"><Logo /></Link>
-        <p className="mt-1 truncate px-2 text-xs text-muted-foreground">{orgName}</p>
-        <Link href="/quotes/new" className="mt-6 flex h-11 items-center justify-center gap-2 rounded-lg bg-accent font-medium text-accent-foreground transition-colors hover:bg-accent-hover">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-sidebar-border bg-sidebar p-4 text-sidebar-foreground md:flex">
+        <Link href="/dashboard" className="rounded-lg px-2 py-1 text-white outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"><Logo /></Link>
+        <p className="mt-1 truncate px-2 text-xs text-sidebar-foreground/70">{orgName}</p>
+        <Link href="/quotes/new" className="mt-6 flex h-11 items-center justify-center gap-2 rounded-lg bg-sidebar-primary font-medium text-sidebar-primary-foreground transition-colors hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none">
           <Plus className="size-4" /> New quote
         </Link>
         <nav className="mt-6 flex flex-col gap-1" aria-label="Main">
           {SIDEBAR.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} aria-current={active(path, href) ? "page" : undefined}
-              className={cn("flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors", active(path, href) ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+            <Link key={href} href={href} onClick={tap(href)} aria-current={active(path, href) ? "page" : undefined}
+              className={cn("relative flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring", active(current, href) ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground before:absolute before:inset-y-2.5 before:left-0 before:w-0.5 before:rounded-full before:bg-sidebar-primary" : "hover:bg-sidebar-accent/60 hover:text-white")}>
               <Icon className="size-4" /> {label}
             </Link>
           ))}
         </nav>
-        <form action={signOutAction} className="mt-auto">
-          <button className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground"><LogOut className="size-4" /> Sign out</button>
-        </form>
       </aside>
 
-      <div className={cn("min-w-0", !inBuilder && "pb-24 md:pb-0")}>{children}</div>
+      <div className={cn("min-w-0", !inBuilder && "pb-24 md:pb-0")}>
+        {/* builder and preview have their own top bar */}
+        {!ownBar && <TopBar user={user} signOutAction={signOutAction} />}
+        {children}
+      </div>
 
       {/* Mobile bottom tabs; hidden in the builder, which has its own action bar */}
       {!inBuilder && (
@@ -59,8 +70,8 @@ export function AppShell({ orgName, signOutAction, children }: { orgName: string
                 <span className="flex size-12 -translate-y-3 items-center justify-center rounded-full bg-accent text-accent-foreground"><Icon className="size-6" /></span>
               </Link>
             ) : (
-              <Link key={href} href={href} aria-current={active(path, href) ? "page" : undefined}
-                className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px]", active(path, href) ? "font-medium text-primary" : "text-muted-foreground")}>
+              <Link key={href} href={href} onClick={tap(href)} aria-current={active(path, href) ? "page" : undefined}
+                className={cn("flex h-16 flex-col items-center justify-center gap-1 text-[11px]", active(current, href) ? "font-medium text-primary" : "text-muted-foreground")}>
                 <Icon className="size-5" /> {label}
               </Link>
             ),

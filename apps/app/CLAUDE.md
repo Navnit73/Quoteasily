@@ -67,12 +67,21 @@ pnpm db:indexes   # sync Mongo indexes; run against production after deploys tha
 
 ## UI rules (flat design system)
 - Tokens in `src/app/globals.css`:
-  - primary `#2563eb`
-  - accent / Send `#f97316`
-  - slate neutrals
-  - dark mode follows the OS
+  - brand palette shared with quoteasily.com: primary cobalt `#2450f0`, accent / Send safety amber `#ffb224` (always ink text on amber, never white), ink `#0f1729`, paper `#f5f7fb` background
+  - the desktop sidebar is ink (`--sidebar*` tokens); the active item gets an amber left marker
+  - fonts: Instrument Sans (UI, weight 500 for headings), JetBrains Mono via `font-mono`
+  - light theme by default; `ThemeToggle` in the top bar switches to dark and saves the choice in `localStorage.theme`
+- Layout: `components/layout/TopBar.tsx` is the thin sticky header on every signed-in page except the builder: breadcrumbs (labels in its `LABEL` map, so add new route segments there), theme switch, notifications (customer activity from `/api/notifications`), profile menu with sign out. `PageHeader` and `PageBody` share one `CONTAINER` (max-w-6xl), and `PageBody` spaces blocks with `gap-4`: don't add per-page `space-y-*` or widths.
 - 44px minimum tap targets, 8px radius (12px for cards), 1px borders, no gradients or shadows.
 - Mobile-first: bottom tabs on phones, sidebar on desktop. The builder has its own bottom bar.
+- Every page has a "?" help sheet (`components/layout/HelpButton.tsx`). Its text lives in `src/lib/help.ts`, one entry per route pattern. When you add a page or change what a page does, update its entry, and describe only features that exist.
+- Interaction states (keep motion rare and useful):
+  - Async buttons use `<Button pending={pending}>Label</Button>`: a spinner covers the label at the same width. Don't swap the label to "Saving…".
+  - Card-like clickable things get the `pressable` utility (tiny scale on press); list rows get `transition-colors hover:bg-muted/50 active:bg-muted`.
+  - Page content fades in once via the `enter` class on `PageBody`. No looping or decorative animation; `animate-spin` only on real loading.
+  - One easing (`--ease-out`), 150ms for feedback. Name transition properties, never `transition-all`.
+  - Each route segment shows a skeleton (`components/layout/PageSkeleton.tsx` via `loading.tsx`) shaped like the real page; `(app)/error.tsx` offers Try again.
+  - Icons: lucide only, stroke 1.75 set once by `LucideProvider` in `app/providers.tsx`; decorative icons are auto `aria-hidden`, icon-only buttons need an `aria-label`.
 - Prefer native `<select>` on forms, for phone pickers.
 - Money uses the `tabular` class. Status chips use `components/quote/StatusBadge`.
 - Every list has an empty state with a call to action.

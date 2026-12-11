@@ -75,7 +75,7 @@ export function AddItemSheet({ open, onOpenChange, onAdd, m, defaultMarkupBps }:
                   <h3 className="mt-5 mb-1 text-xs font-medium text-muted-foreground">Assemblies</h3>
                   <ul className="divide-y rounded-lg border">
                     {data.assemblies.map((a) => (
-                      <li key={a.id}><button onClick={() => (a.variables.length ? setAsm(a) : insertAssembly(a))} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-muted/50"><Boxes className="size-4 text-muted-foreground" /><span className="flex-1 font-medium">{a.name}</span><span className="text-sm text-muted-foreground">{a.items.length} lines</span></button></li>
+                      <li key={a.id}><button onClick={() => (a.variables.length ? setAsm(a) : insertAssembly(a))} className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-muted/50 active:bg-muted"><Boxes className="size-4 text-muted-foreground" /><span className="flex-1 font-medium">{a.name}</span><span className="text-sm text-muted-foreground">{a.items.length} lines</span></button></li>
                     ))}
                   </ul>
                 </>
@@ -86,7 +86,7 @@ export function AddItemSheet({ open, onOpenChange, onAdd, m, defaultMarkupBps }:
                   <ul className="divide-y rounded-lg border">
                     {data.items.map((i) => (
                       <li key={i.id}>
-                        <button onClick={() => addItem(i)} className="flex min-h-14 w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-muted/50">
+                        <button onClick={() => addItem(i)} className="flex min-h-14 w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors hover:bg-muted/50 active:bg-muted">
                           <span className="min-w-0"><span className="block truncate font-medium">{i.name}</span><span className="text-sm text-muted-foreground">{i.category ?? "Item"} · per {UNIT_LABEL[i.unit]}</span></span>
                           <span className="tabular shrink-0">{m(i.unitPrice)}</span>
                         </button>

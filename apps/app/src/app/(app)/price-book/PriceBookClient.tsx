@@ -60,7 +60,7 @@ export function PriceBookClient({ items, currency, locale, defaultMarkupBps }: {
         <ul className="divide-y rounded-xl border bg-card">
           {items.map((i) => (
             <li key={i._id}>
-              <button onClick={() => setEditing(i)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-muted/50">
+              <button onClick={() => setEditing(i)} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 active:bg-muted">
                 <div className="min-w-0">
                   <p className="truncate font-medium">{i.name}{!i.active && <span className="ml-2 text-xs text-muted-foreground">(inactive)</span>}</p>
                   <p className="truncate text-sm text-muted-foreground">{[i.category, `per ${i.unit}`, i.taxable ? "taxable" : "non-taxable"].filter(Boolean).join(" · ")}</p>
@@ -99,7 +99,7 @@ export function PriceBookClient({ items, currency, locale, defaultMarkupBps }: {
               <label className="flex h-11 items-center justify-between"><span className="text-sm">Taxable</span><Switch checked={editing.taxable} onCheckedChange={(v) => setEditing({ ...editing, taxable: v })} /></label>
               <label className="flex h-11 items-center justify-between"><span className="text-sm">Active (shows in quote search)</span><Switch checked={editing.active} onCheckedChange={(v) => setEditing({ ...editing, active: v })} /></label>
               <div className="flex gap-2 pt-2">
-                <Button onClick={save} disabled={pending || !editing.name.trim()} className="flex-1">{pending ? "Saving…" : "Save"}</Button>
+                <Button onClick={save} pending={pending} disabled={!editing.name.trim()} className="flex-1">Save</Button>
                 {editing._id && <Button variant="destructive" disabled={pending} onClick={() => confirm("Delete this item?") && start(async () => { const r = await deletePriceBookItemAction(editing._id!); if (!r.ok) toast.error(r.error); else { setEditing(null); router.refresh(); } })}>Delete</Button>}
               </div>
             </div>

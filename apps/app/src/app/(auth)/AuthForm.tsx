@@ -40,7 +40,7 @@ export function AuthForm({ mode, action, googleAction, next }: Props) {
           {state?.fields?.password && <p className="text-sm text-destructive">{state.fields.password}</p>}
         </div>
         {state?.error && !state.fields && <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{state.error}</p>}
-        <Button type="submit" className="w-full" disabled={pending}>{pending ? "Please wait…" : signup ? "Create account" : "Log in"}</Button>
+        <Button type="submit" className="w-full" pending={pending}>{signup ? "Create account" : "Log in"}</Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {signup ? <>Have an account? <Link href="/login" className="font-medium text-primary">Log in</Link></> : <>New here? <Link href="/signup" className="font-medium text-primary">Create an account</Link></>}

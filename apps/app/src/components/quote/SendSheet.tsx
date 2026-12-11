@@ -54,7 +54,7 @@ export function SendSheet({ open, onOpenChange, quoteId, publicUrl, email, phone
         <div className="space-y-4 px-4 pb-6">
           <div className="space-y-1.5"><Label htmlFor="send-to">Customer email</Label><Input id="send-to" type="email" inputMode="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="customer@example.com" /></div>
           <div className="space-y-1.5"><Label htmlFor="send-msg">Message (optional)</Label><Textarea id="send-msg" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder={`Thanks for having us out. Here's your quote for ${title}.`} /></div>
-          <Button variant="accent" size="lg" className="w-full" disabled={pending || !to} onClick={sendEmail}><Mail /> {pending ? "Sending…" : "Send by email"}</Button>
+          <Button variant="accent" size="lg" className="w-full" pending={pending} disabled={!to} onClick={sendEmail}><Mail /> Send by email</Button>
           <div className="grid grid-cols-3 gap-2">
             <Button variant="outline" disabled={pending} onClick={() => share("sms")}><MessageSquare /> SMS</Button>
             <Button variant="outline" disabled={pending} onClick={() => share("whatsapp")}><MessageCircle /> WhatsApp</Button>

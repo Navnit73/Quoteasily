@@ -79,7 +79,7 @@ export function BusinessForm({ initial, canEdit }: { initial: V; canEdit: boolea
         </div>
         <div className="space-y-1.5"><Label htmlFor="terms">Default terms</Label><Textarea id="terms" rows={5} value={v.defaultTerms} onChange={(e) => set("defaultTerms", e.target.value)} /></div>
       </section>
-      {canEdit && <Button onClick={save} disabled={pending} className="w-full sm:w-auto">{pending ? "Saving…" : "Save settings"}</Button>}
+      {canEdit && <Button onClick={save} pending={pending} className="w-full sm:w-auto">Save settings</Button>}
     </fieldset>
   );
 }

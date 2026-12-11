@@ -53,7 +53,7 @@ export function CustomerForm({ id, defaults, onSaved, submitLabel = "Save custom
         <Label htmlFor="c-notes">Notes (private)</Label>
         <Textarea id="c-notes" rows={3} {...register("notes")} />
       </div>
-      <Button type="submit" className="w-full sm:w-auto" disabled={pending}>{pending ? "Saving…" : submitLabel}</Button>
+      <Button type="submit" className="w-full sm:w-auto" pending={pending}>{submitLabel}</Button>
     </form>
   );
 }

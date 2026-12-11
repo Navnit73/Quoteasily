@@ -15,7 +15,7 @@ export default async function SettingsSection({ params }: { params: Promise<{ se
   return (
     <>
       <PageHeader title="Settings" />
-      <PageBody className="space-y-6">
+      <PageBody>
         <SettingsNav current={section} />
         <div className="rounded-xl border border-dashed bg-card p-6"><h2 className="font-medium capitalize">{section}</h2><p className="mt-1 text-sm text-muted-foreground">{COPY[section]}</p></div>
       </PageBody>

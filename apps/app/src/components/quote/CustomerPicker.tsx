@@ -45,7 +45,7 @@ export function CustomerPicker({ customer, onPick }: { customer: BCustomer; onPi
                 <button onClick={() => setCreating(true)} className="mt-3 flex min-h-12 w-full items-center gap-3 rounded-lg border border-dashed px-3 text-left font-medium text-primary hover:border-primary"><Plus className="size-4" /> {q ? `Create "${q}"` : "New customer"}</button>
                 <ul className="mt-3 divide-y rounded-lg border">
                   {data?.map((c) => (
-                    <li key={c.id}><button onClick={() => pick(c)} className="flex min-h-14 w-full flex-col justify-center px-3 py-2 text-left hover:bg-muted/50"><span className="font-medium">{c.name}</span><span className="text-sm text-muted-foreground">{[c.phone, c.email].filter(Boolean).join(" · ")}</span></button></li>
+                    <li key={c.id}><button onClick={() => pick(c)} className="flex min-h-14 w-full flex-col justify-center px-3 py-2 text-left transition-colors hover:bg-muted/50 active:bg-muted"><span className="font-medium">{c.name}</span><span className="text-sm text-muted-foreground">{[c.phone, c.email].filter(Boolean).join(" · ")}</span></button></li>
                   ))}
                 </ul>
               </div>
