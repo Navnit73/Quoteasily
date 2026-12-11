@@ -23,7 +23,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Light by default; apply a saved dark choice before paint (ThemeToggle writes it) */}
         <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}" }} />
         <Providers>{children}</Providers>
-        <Script id="clarity" strategy="afterInteractive">
+        {/* Never id="clarity": an element id becomes window.clarity and breaks the tag */}
+        <Script id="ms-clarity-tag" strategy="afterInteractive">
           {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zr8ga3cp2o");`}
         </Script>
       </body>
