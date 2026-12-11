@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Types } from "mongoose";
-import { startDb, stopDb } from "./setup-db";
+import { startDb, stopDb, onTeamPlan } from "./setup-db";
 import { User } from "@/models/User";
 import { Quote } from "@/models/Quote";
 import { createOrganization } from "@/server/services/onboarding";
@@ -22,6 +22,8 @@ beforeAll(async () => {
   const [ua, ub] = await User.create([{ email: "a@example.com" }, { email: "b@example.com" }]);
   orgA = await createOrganization(String(ua._id), { businessName: "Alpha Electric", trades: ["electrical"], currency: "USD", taxRateBps: 825 });
   const orgB = await createOrganization(String(ub._id), { businessName: "Beta Roofing", trades: ["roofing"], currency: "USD", taxRateBps: 0 });
+  await onTeamPlan(orgA._id);
+  await onTeamPlan(orgB._id);
   A = { orgId: String(orgA._id), userId: String(ua._id) };
   B = { orgId: String(orgB._id), userId: String(ub._id) };
 });
@@ -109,12 +111,13 @@ describe("quotes", () => {
     expect(saved?.totals).toMatchObject({ subtotal: 145000, tax: 11963, total: 156963, deposit: 39241 });
   });
 
-  it("lets the free plan create quotes without a monthly cap (no billing yet)", async () => {
+  it("caps the free plan at 10 quotes a month", async () => {
     const u = await User.create({ email: "c@example.com" });
     const org = await createOrganization(String(u._id), { businessName: "Free Co", trades: ["painting"], currency: "USD", taxRateBps: 0 });
     const ctx = { orgId: String(org._id) };
-    for (let i = 0; i < 6; i++) await createQuote(ctx, org.toObject());
-    expect(await quotesRepo.countSince(ctx, new Date(0))).toBe(6);
+    for (let i = 0; i < 10; i++) await createQuote(ctx, org.toObject());
+    await expect(createQuote(ctx, org.toObject())).rejects.toThrow(/more than 10 quotes a month/);
+    expect(await quotesRepo.countSince(ctx, new Date(0))).toBe(10);
   });
 
   it("duplicates a quote with a new number and token", async () => {

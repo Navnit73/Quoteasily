@@ -1,5 +1,29 @@
 # Changelog
 
+## Paid plans with Dodo Payments (2026-12-11)
+
+### Decided
+- Reverses the earlier "no paid plans" decision. Free: 10 quotes a month, 1 person. Pro ($50/month): unlimited quotes, automatic follow-ups, good/better/best options, invoices. Team ($79/month): Pro plus up to 5 people, Reports and Integrations. Both paid plans have a 3-day free trial (set on the Dodo products). Existing businesses start on Free.
+- Contractors' customers still pay contractors directly; Dodo only bills QuoteEasily's own subscriptions.
+
+### Added
+- Settings > Billing: plan cards, Upgrade (Dodo checkout), Switch plan (prorated, in place), Manage billing (Dodo customer portal: card, receipts, cancel).
+- `POST /api/payments/webhook`: verifies the Dodo signature and syncs plan, status and renewal date from `subscription.*` events. Late or replayed events can't roll the state back, and a replaced subscription's events are ignored.
+- Upgrade prompts on Reports, Integrations, the builder's Add option, Create invoice, the monthly quote cap and team invites.
+
+### Changed
+- Pricing page: Pro shows $50 (what Dodo charges); removed the "Online deposits & payments" claim. Terms and privacy policy name Dodo Payments.
+- While a payment is failing or the plan is on hold, Upgrade and Switch point to Manage billing instead (Dodo rejects plan changes then, and a new checkout would bill twice). Duplicating a quote with options on a plan without them keeps only the headline option. The follow-ups switch and the getting-started invoice step say they need Pro.
+- Without Team, the calendar feed returns 404 and outgoing webhooks stop. Quotes that already had options keep them after a downgrade, and existing invoices stay open.
+
+### What to test manually
+1. As a Free business: create 10 quotes, then the 11th shows the limit. Add option, Create invoice, Reports and Integrations all point to Billing.
+2. Settings > Billing > Upgrade to Pro: Dodo checkout opens with your email; pay (use a 100% discount code: the key is live); you return to Billing and, after the webhook, see "You're on Pro. It renews on ...".
+3. Switch to Team: the plan changes in place after the webhook; Reports opens.
+4. Manage billing: the portal opens; cancel; Billing shows "It ends on ... and won't renew".
+5. Dodo dashboard > Webhooks: deliveries to app.quoteasily.com/api/payments/webhook return 200.
+
+
 ## Phase 3: team, reports, integrations (2026-12-11)
 
 ### Added

@@ -16,7 +16,7 @@ type V = {
   address: { line1: string; city: string; region: string; postalCode: string }; currency: string; defaultTaxRateBps: number; defaultMarkupBps: number; defaultDepositBps: number; defaultValidDays: number; defaultTerms: string; followUpsEnabled: boolean;
 };
 
-export function BusinessForm({ initial, canEdit }: { initial: V; canEdit: boolean }) {
+export function BusinessForm({ initial, canEdit, canFollowUps }: { initial: V; canEdit: boolean; canFollowUps: boolean }) {
   const [v, setV] = useState(initial);
   const [pending, start] = useTransition();
   const { upload, uploading } = useUpload("logo");
@@ -82,6 +82,7 @@ export function BusinessForm({ initial, canEdit }: { initial: V; canEdit: boolea
           <span>
             <span className="block text-sm font-medium">Automatic follow-ups</span>
             <span className="block text-sm text-muted-foreground">If a customer hasn&rsquo;t accepted or declined, email them a reminder 3 and 7 days after you send the quote. Replies come to your email.</span>
+            {!canFollowUps && <span className="mt-1 block text-sm font-medium">Comes with Pro. They won&rsquo;t send on the Free plan.</span>}
           </span>
           <Switch checked={v.followUpsEnabled} onCheckedChange={(c) => set("followUpsEnabled", c)} aria-label="Automatic follow-ups" />
         </label>

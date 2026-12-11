@@ -5,7 +5,7 @@ import { Organization } from "@/models/Organization";
 import { User } from "@/models/User";
 import { activityRepo } from "@/server/repositories/activity";
 import { scoped, isId } from "@/server/repositories/base";
-import { limits } from "@/lib/limits";
+import { limits, PLAN_LIMITS } from "@/lib/limits";
 import type { Role } from "@/lib/constants";
 import type { TenantCtx } from "@/server/tenant";
 
@@ -38,7 +38,7 @@ export async function createInvite(actor: Actor, email: string, role: InviteRole
   const max = limits(org?.subscription as never).users;
   if (Number.isFinite(max)) {
     const used = (await Membership.countDocuments({ organizationId: actor.orgId })) + (await Invite.countDocuments(scoped(actor, { acceptedAt: null, revokedAt: null, expiresAt: { $gt: new Date() } })));
-    if (used >= max) throw new TeamError(`Your plan allows ${max} ${max === 1 ? "person" : "people"}.`);
+    if (used >= max) throw new TeamError(`Your plan allows ${max} ${max === 1 ? "person" : "people"}.${max < PLAN_LIMITS.team.users ? " Upgrade to Team in Settings, Billing to add more." : ""}`);
   }
 
   // one open invite per email: re-inviting replaces the old link

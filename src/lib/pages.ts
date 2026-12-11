@@ -1129,7 +1129,7 @@ export const PAGES: LandingPage[] = [
     faqs: [
       { q: "Is it really free?", a: "Yes. The free plan has a monthly quote limit and no time limit or credit card." },
       { q: "Does the free plan work on my phone?", a: "Yes. Quoteasily works in your phone's browser on the free plan." },
-      { q: "What do paid plans add?", a: "Unlimited quotes, online payments, team members and advanced reporting. See pricing." },
+      { q: "What do paid plans add?", a: "Pro adds unlimited quotes, automatic follow-ups, good / better / best options and invoices. Team adds up to 5 users, reports and integrations. See pricing." },
     ],
     related: ["quoting-software-for-small-business", "quoting-app", "construction-estimating-software-for-small-business", "quote-and-invoice-software"],
   },

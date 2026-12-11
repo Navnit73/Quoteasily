@@ -13,7 +13,7 @@ export type BQuote = {
   sections: BSection[]; options: BOption[]; selectedOptionId: string | null; discount: Adjust; deposit: Adjust; taxRateBps: number; validUntil: string | null;
   intro?: string; terms?: string; customerNotes?: string; internalNotes?: string; layout: "classic" | "modern" | "compact";
 };
-export type BOrg = { currency: string; locale: string; defaultMarkupBps: number; name: string; email?: string | null };
+export type BOrg = { currency: string; locale: string; defaultMarkupBps: number; name: string; email?: string | null; canOptions: boolean };
 export type BCustomer = { id: string; name: string; email: string | null; phone?: string | null } | null;
 
 /** 24-hex id so new subdocuments are valid ObjectIds when saved. */

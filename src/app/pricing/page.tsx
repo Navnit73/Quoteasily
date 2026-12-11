@@ -4,16 +4,16 @@ import { Faqs, JsonLd, faqSchema, breadcrumbSchema } from "@/components/Sections
 
 export const metadata: Metadata = {
   title: "Pricing: Quoting Software Plans From Free",
-  description: "Simple pricing for contractor quoting software. Start free, upgrade to Pro or Team when you need unlimited quotes, payments and users.",
+  description: "Simple pricing for contractor quoting software. Start free, upgrade to Pro or Team when you need unlimited quotes, invoices, reports or more users.",
   alternates: { canonical: "/pricing" },
   openGraph: { url: "/pricing", title: "Pricing: Quoting Software Plans From Free | Quoteasily" },
 };
 
-// Placeholder prices: confirm before launch.
+// Must match the Dodo Payments products (Pro pdt_0Ntq2bQ6O2eUXU0Ap3qWe, Team pdt_0Ntq3DCS49ajcLzG9DQTE) and apps/app BillingPanel.
 const PLANS = [
-  { name: "Free", price: "$0", note: "forever", features: ["10 quotes / month", "Branded templates", "E-signature", "Mobile quoting"], cta: "Start free" },
-  { name: "Pro", price: "$29", note: "per month", features: ["Unlimited quotes", "Online deposits & payments", "Quote to invoice", "Automatic follow-ups", "Good / better / best options"], cta: "Start Pro", featured: true },
-  { name: "Team", price: "$79", note: "per month, 5 users", features: ["Everything in Pro", "Team roles & permissions", "Quote pipeline & reports", "Shared price book"], cta: "Start Team" },
+  { name: "Free", price: "$0", note: "forever", features: ["10 quotes / month", "Branded PDFs", "E-signature", "Mobile quoting"], cta: "Start free" },
+  { name: "Pro", price: "$50", note: "per month", features: ["Unlimited quotes", "Automatic follow-ups", "Good / better / best options", "Quote to invoice"], cta: "Start Pro", featured: true },
+  { name: "Team", price: "$79", note: "per month, 5 users", features: ["Everything in Pro", "Up to 5 users with roles", "Reports", "QuickBooks CSV, calendar and webhooks"], cta: "Start Team" },
 ];
 
 const INCLUDED = [
@@ -28,9 +28,9 @@ const INCLUDED = [
 const FAQS = [
   { q: "Can I cancel anytime?", a: "Yes. Plans are month-to-month and you can cancel from your account." },
   { q: "Do I need a credit card for the free plan?", a: "No. Sign up with an email and start quoting." },
-  { q: "Can I switch plans later?", a: "Yes. Upgrade or downgrade anytime; changes apply to your next bill." },
+  { q: "Can I switch plans later?", a: "Yes. Switching between Pro and Team takes effect right away, and the price difference is prorated. To move to Free, cancel and keep your paid plan until the end of the month you paid for." },
   { q: "What happens when I hit the free quote limit?", a: "Your existing quotes stay live and clients can still sign them. You can send new quotes again next month or upgrade to Pro for unlimited quotes." },
-  { q: "Are there setup or per-quote fees?", a: "No setup fees and no per-quote charges. Card payment processing fees apply only when clients pay online." },
+  { q: "Are there setup or per-quote fees?", a: "No. There are no setup fees and no per-quote charges." },
 ];
 
 export default function Pricing() {

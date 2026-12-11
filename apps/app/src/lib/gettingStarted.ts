@@ -11,7 +11,7 @@ export const START_STEPS: { key: keyof StartFacts; title: string; body: string; 
   { key: "hasCustomer", title: "Add a customer", body: "Save their name, email and phone once, then pick them on any quote.", href: "/customers" },
   { key: "hasQuote", title: "Build your first quote", body: "Add items from your price book. Totals, tax and deposit update as you go.", href: "/quotes/new" },
   { key: "hasSent", title: "Send it", body: "Email it, or share the link by text or WhatsApp. You'll see when your customer opens it.", href: "/quotes?status=draft" },
-  { key: "hasInvoice", title: "Get it accepted, then invoice", body: "Your customer accepts and signs online. Turn the accepted quote into an invoice and record payments.", href: "/quotes?status=accepted" },
+  { key: "hasInvoice", title: "Get it accepted, then invoice", body: "Your customer accepts and signs online. Turn the accepted quote into an invoice and record payments (invoices come with Pro).", href: "/quotes?status=accepted" },
 ];
 
 export function startProgress(facts: StartFacts) {

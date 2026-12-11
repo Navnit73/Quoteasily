@@ -7,6 +7,7 @@ import { quotesRepo } from "@/server/repositories/quotes";
 import { customersRepo } from "@/server/repositories/customers";
 import { invoicesRepo } from "@/server/repositories/invoices";
 import { plain } from "@/server/repositories/base";
+import { can } from "@/lib/limits";
 import { QuoteBuilder } from "@/components/quote/QuoteBuilder";
 import type { BQuote } from "@/components/quote/types";
 
@@ -41,7 +42,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   };
   return (
     <QuoteBuilder initial={initial} publicUrl={`${base}/q/${q.publicToken}`} invoiceId={invoice ? String(invoice._id) : null} readOnly={t.role === "viewer"}
-      org={{ currency: t.org.currency ?? "USD", locale: t.org.locale ?? "en-US", defaultMarkupBps: t.org.defaultMarkupBps ?? 2000, name: t.org.name, email: t.org.email }}
+      org={{ currency: t.org.currency ?? "USD", locale: t.org.locale ?? "en-US", defaultMarkupBps: t.org.defaultMarkupBps ?? 2000, name: t.org.name, email: t.org.email, canOptions: can(t.org.subscription, "options") }}
       initialCustomer={c ? { id: String(c._id), name: c.name, email: c.email ?? null, phone: c.phone ?? null } : null} />
   );
 }

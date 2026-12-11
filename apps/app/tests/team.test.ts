@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startDb, stopDb } from "./setup-db";
+import { startDb, stopDb, onTeamPlan } from "./setup-db";
 import { User } from "@/models/User";
 import { Invite } from "@/models/Invite";
 import { Membership } from "@/models/Membership";
@@ -14,6 +14,8 @@ beforeAll(async () => {
   const [u, v] = await User.create([{ email: "boss@example.com" }, { email: "elsewhere@example.com" }]);
   const org = await createOrganization(String(u._id), { businessName: "Team Co", trades: ["general"], currency: "USD", taxRateBps: 0 });
   const orgB = await createOrganization(String(v._id), { businessName: "Other Co", trades: ["general"], currency: "USD", taxRateBps: 0 });
+  await onTeamPlan(org._id);
+  await onTeamPlan(orgB._id);
   owner = { orgId: String(org._id), userId: String(u._id), role: "owner" };
   other = { orgId: String(orgB._id), userId: String(v._id), role: "owner" };
 });

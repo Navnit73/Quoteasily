@@ -1,7 +1,7 @@
 // Edge-safe Auth.js config (used by middleware). No database access here.
 import type { NextAuthConfig } from "next-auth";
 
-const PUBLIC = [/^\/api\/health$/, /^\/login/, /^\/signup/, /^\/q\//, /^\/i\//, /^\/invite\//, /^\/api\/auth/, /^\/api\/webhooks/, /^\/api\/public/];
+const PUBLIC = [/^\/api\/health$/, /^\/login/, /^\/signup/, /^\/q\//, /^\/i\//, /^\/invite\//, /^\/api\/auth/, /^\/api\/webhooks/, /^\/api\/public/, /^\/api\/payments\/webhook$/];
 const cookieDomain = process.env.AUTH_COOKIE_DOMAIN; // ".quoteasily.com" in production
 
 export const authConfig = {

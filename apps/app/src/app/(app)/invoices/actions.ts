@@ -14,6 +14,7 @@ import { invoiceEmail } from "@/lib/email/templates";
 import { renderInvoicePdf } from "@/lib/pdf/build";
 import { rateLimit } from "@/lib/rate-limit";
 import { money } from "@/lib/format";
+import { requireFeature } from "@/lib/limits";
 
 const done = (id: string) => { revalidatePath(`/invoices/${id}`); revalidatePath("/invoices"); };
 
@@ -22,6 +23,8 @@ export async function createInvoiceAction(quoteId: string) {
   const res = await run(async () => {
     const t = await getTenant();
     requireRole(t, "estimator");
+    // opening an existing invoice stays allowed after a downgrade; only creating one needs the plan
+    if (!(await invoicesRepo.forQuote(t, quoteId))) requireFeature(t.org.subscription, "invoices", "invoices");
     return String((await createInvoiceFromQuote(t, quoteId))._id);
   });
   if (!res.ok) return res;

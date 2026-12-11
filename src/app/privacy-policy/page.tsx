@@ -37,6 +37,7 @@ export default function PrivacyPolicy() {
           <li><strong>Account details:</strong> your name and email address, and either a password or your Google sign-in. Passwords are stored only as one-way hashes, never in readable form. If you sign in with Google we receive your name, email address, profile picture and Google account ID.</li>
           <li><strong>Business details:</strong> your business name, trade, logo, address, tax and quote settings, and your team members and their roles.</li>
           <li><strong>What you put into the app:</strong> your price book, customers (names, emails, phone numbers, addresses), quotes, invoices, notes, photos and recorded payments.</li>
+          <li><strong>Billing details:</strong> if you choose a paid plan, your plan, its status and renewal date, and the customer and subscription IDs Dodo Payments gives us. Your card or bank details go to Dodo Payments, not to us.</li>
           <li><strong>Activity records:</strong> events such as a quote being created, sent, viewed or accepted, so you can see what happened and when.</li>
         </ul>
         <h3>When a customer opens or signs a quote</h3>
@@ -64,6 +65,7 @@ export default function PrivacyPolicy() {
         <p>We use a small number of providers to run Quoteasily. They process data only to provide their service to us.</p>
         <ul>
           <li><strong>MongoDB Atlas:</strong> hosts the database that stores app data.</li>
+          <li><strong>Dodo Payments:</strong> sells and bills paid plans as merchant of record. It receives your name, email address, billing address and payment details when you check out, and processes them under its own privacy policy.</li>
           <li><strong>Resend:</strong> delivers the emails the app and the contact form send.</li>
           <li><strong>Cloudflare:</strong> DNS, content delivery and security in front of our sites. Traffic to our sites passes through Cloudflare.</li>
           <li><strong>A virtual private server provider:</strong> hosts the website and app servers.</li>

@@ -1,6 +1,6 @@
 import { nanoid } from "nanoid";
 import { computeTotals, type TotalsInput } from "@/lib/money/totals";
-import { PlanLimitError, limits } from "@/lib/limits";
+import { PlanLimitError, can, limits } from "@/lib/limits";
 import type { QuoteSaveInput } from "@/lib/validators";
 import type { OrganizationDoc } from "@/models/Organization";
 import type { QuoteDoc } from "@/models/Quote";
@@ -115,7 +115,8 @@ export async function duplicateQuote(ctx: TenantCtx, org: Org, id: string) {
     $set: {
       title: `${src.title} (copy)`, sections: strip(src.sections), taxRateBps: src.taxRateBps, discount: src.discount, deposit: src.deposit,
       intro: src.intro, terms: src.terms, customerNotes: src.customerNotes, internalNotes: src.internalNotes, layout: src.layout, jobAddress: src.jobAddress, totals: src.totals,
-      options: (src.options ?? []).map((o) => ({ name: o.name, sections: strip(o.sections), totals: o.totals })),
+      // without the plan, the copy keeps only the headline option (already in sections)
+      options: can(org.subscription as never, "options") ? (src.options ?? []).map((o) => ({ name: o.name, sections: strip(o.sections), totals: o.totals })) : [],
     },
   });
 }

@@ -103,7 +103,7 @@ See `.env.example`. Locally, `.env.local` is enough with only `MONGODB_URI` and 
 - **Uploads:** `UPLOAD_DIR=/var/www/quoteasily-uploads`, written through `/api/upload/local` (HMAC-signed, 5-minute URLs) and served by nginx at `/uploads/*`. If `S3_*` is set, presigned bucket uploads are used instead. `lib/env.ts` decides which.
 - **MongoDB:** Atlas (`MONGODB_URI`). The server IP must be on the Atlas network access list. Indexes are created automatically on start (`autoIndex`).
 - One app process only: background jobs run in-process and rate limiting is in-memory. If you ever run more, set `UPSTASH_*` and `JOBS_DISABLED=1` on the extras.
-- **Production environment** (`.env.production` on the server): `AUTH_SECRET`, `AUTH_URL`, `AUTH_COOKIE_DOMAIN=.quoteasily.com`, `NEXT_PUBLIC_APP_URL`, `MONGODB_URI`, `RESEND_API_KEY`, `EMAIL_FROM`, `UPLOAD_DIR`, optional `GOOGLE_*` (redirect URI `https://app.quoteasily.com/api/auth/callback/google`) and `S3_*`. `DEV_FALLBACKS` stays unset (the deploy script refuses it).
+- **Production environment** (`.env.production` on the server): `AUTH_SECRET`, `AUTH_URL`, `AUTH_COOKIE_DOMAIN=.quoteasily.com`, `NEXT_PUBLIC_APP_URL`, `MONGODB_URI`, `RESEND_API_KEY`, `EMAIL_FROM`, `UPLOAD_DIR`, optional `GOOGLE_*` (redirect URI `https://app.quoteasily.com/api/auth/callback/google`) and `S3_*`. `DEV_FALLBACKS` stays unset (the deploy script refuses it). Billing: the five `DODO_*` variables.
 - A new runtime variable goes in `.env.production` on the server and in `.env.example` here.
 - The whole subdomain stays noindex (header plus metadata, and nginx adds it to `/uploads`).
 - CI: `.github/workflows/app-ci.yml` runs typecheck, lint, test and build; `deploy.yml` reuses it before deploying.
@@ -111,7 +111,11 @@ See `.env.example`. Locally, `.env.local` is enough with only `MONGODB_URI` and 
 ## Roadmap status
 - **Phase 1 done:** auth, onboarding with trade packs, dashboard, customers, price book with CSV, quote builder, PDF in 3 layouts, send flows, public page with accept and decline.
 - **Phase 2 done (2026-12-11):** good/better/best options, drawn signature with signed-PDF emails, automatic follow-ups and expiry (hourly in-process job, `server/services/jobs.ts`), invoices with hand-recorded payments, server-side notification read state.
-- **Decided 2026-12-11: no Stripe and no payment collection.** Customers pay contractors directly; payments are only recorded. No paid plans for now: the free plan has every feature (`lib/limits.ts`).
+- **Decided 2026-12-11: no payment collection for contractors.** Their customers pay them directly; payments are only recorded.
+- **Paid plans (2026-12-11) through Dodo Payments** (`server/services/billing.ts`): Free 10 quotes/month and 1 person, Pro, Team. Limits live in `lib/limits.ts`; prices must match the Dodo products, `settings/billing/BillingPanel.tsx` and the marketing pricing page.
+  - Only `POST /api/payments/webhook` (signature-verified, public in `authConfig`) writes `subscription`. Checkout sends `metadata.orgId`; events older than `subscription.eventAt` are ignored.
+  - Gate a paid feature with `requireFeature()`/`can()` on the server; show `UpgradeState` in its place in the UI. Never break existing work on downgrade.
+  - Env: `DODO_PAYMENTS_API_KEY`, `DODO_PAYMENTS_WEBHOOK_KEY`, `DODO_PAYMENTS_ENVIRONMENT` (`live_mode` or test), `DODO_PRODUCT_PRO`, `DODO_PRODUCT_TEAM`.
 - **Phase 3 done (2026-12-11):** team invites and roles with a business switcher (`server/services/team.ts`), Reports (`server/services/reports.ts`), integrations: QuickBooks CSV, calendar .ics feed, signed webhooks (`server/services/integrations.ts`).
 - Phase 3 rules to keep:
   - `getTenant()` honors the `qe_org` cookie only when the user has that membership. Never read an org id from anywhere else.

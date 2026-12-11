@@ -9,6 +9,7 @@ import { createQuote, duplicateQuote, markSent, priceLabel, saveQuote } from "@/
 import { quotesRepo } from "@/server/repositories/quotes";
 import { customersRepo } from "@/server/repositories/customers";
 import { quoteSaveSchema } from "@/lib/validators";
+import { can, PlanLimitError } from "@/lib/limits";
 import { sendEmail } from "@/lib/email";
 import { quoteEmail } from "@/lib/email/templates";
 import { rateLimit } from "@/lib/rate-limit";
@@ -30,7 +31,12 @@ export async function saveQuoteAction(id: string, input: unknown, baseRev: unkno
   return run(async () => {
     const t = await getTenant();
     requireRole(t, "estimator");
-    const q = await saveQuote(t, id, quoteSaveSchema.parse(input), z.number().int().min(0).parse(baseRev));
+    const data = quoteSaveSchema.parse(input);
+    // a quote that already had options keeps them after a downgrade, so its autosave never breaks
+    if ((data.options?.length ?? 0) >= 2 && !can(t.org.subscription, "options") && !(await quotesRepo.get(t, id))?.options?.length) {
+      throw new PlanLimitError("good / better / best options");
+    }
+    const q = await saveQuote(t, id, data, z.number().int().min(0).parse(baseRev));
     return { status: q.status, totals: q.totals, editRev: q.editRev, savedAt: new Date().toISOString() };
   });
 }

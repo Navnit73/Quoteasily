@@ -190,12 +190,22 @@ const HELP: [RegExp, Help][] = [
     ],
     tips: ["Anyone with the calendar link can see those dates. Reset the link if it gets shared.", "Webhooks only go to public https addresses and are signed with the secret shown under the eye button."],
   }],
+  [/^\/settings\/billing$/, {
+    title: "Billing",
+    intro: "Your plan, and what each plan includes.",
+    steps: [
+      "Free includes 10 quotes a month for one person. Pro adds unlimited quotes, automatic follow-ups, good / better / best options and invoices. Team adds up to 5 people, Reports and Integrations.",
+      "Tap Upgrade to pay securely with Dodo Payments. Your plan changes as soon as the payment is confirmed, usually within a minute.",
+      "Already paying? Switching between Pro and Team happens right away and the difference is prorated.",
+      "Manage billing opens Dodo Payments, where you can update your card, download receipts or cancel.",
+    ],
+    tips: ["Only owners and admins can change the plan.", "After you cancel, your plan stays active until the end of the period you paid for, then moves to Free. Your quotes and data stay."],
+  }],
   [/^\/settings\/[a-z-]+$/, {
     title: "Settings",
     intro: "Use the tabs to move between settings sections.",
     steps: [
       "Business & branding is where you set your details, logo and quote defaults.",
-      "Sections marked as coming later aren't available yet.",
     ],
   }],
 ];

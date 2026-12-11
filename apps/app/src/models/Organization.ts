@@ -40,8 +40,13 @@ const OrganizationSchema = new Schema(
     }], // email customers 3 and 7 days after sending if they haven't answered
     subscription: {
       plan: { type: String, enum: ["free", "pro", "team"], default: "free" },
-      status: { type: String, enum: ["active", "trialing", "past_due", "canceled"], default: "active" },
+      status: { type: String, enum: ["active", "trialing", "past_due", "on_hold", "paused", "canceled"], default: "active" },
       currentPeriodEnd: Date,
+      cancelAtPeriodEnd: Boolean,
+      // Dodo Payments ids, written only by the billing webhook
+      dodoCustomerId: { type: String, index: { sparse: true } },
+      dodoSubscriptionId: { type: String, index: { sparse: true } },
+      eventAt: Date, // timestamp of the last webhook applied, so late or replayed events can't roll state back
     },
   },
   { timestamps: true },

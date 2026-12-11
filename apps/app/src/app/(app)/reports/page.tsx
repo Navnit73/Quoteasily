@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getTenant } from "@/server/tenant";
+import { can } from "@/lib/limits";
+import { UpgradeState } from "@/components/UpgradeState";
 import { buildReport } from "@/server/services/reports";
 import { PageBody, PageHeader, EmptyState } from "@/components/layout/Page";
 import { money } from "@/lib/format";
@@ -26,6 +28,14 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <>
         <PageHeader title="Reports" />
         <PageBody><EmptyState title="Reports are for owners and admins" body="Ask an owner or admin if you need these numbers." /></PageBody>
+      </>
+    );
+  }
+  if (!can(t.org.subscription, "reports")) {
+    return (
+      <>
+        <PageHeader title="Reports" />
+        <PageBody><UpgradeState title="Reports come with the Team plan" body="See win rate, revenue and results per person. Upgrade to Team to turn them on." /></PageBody>
       </>
     );
   }

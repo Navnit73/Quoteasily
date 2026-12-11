@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createHmac } from "node:crypto";
-import { startDb, stopDb } from "./setup-db";
+import { startDb, stopDb, onTeamPlan } from "./setup-db";
 import { User } from "@/models/User";
 import { Quote } from "@/models/Quote";
 import { Invoice } from "@/models/Invoice";
@@ -19,6 +19,8 @@ beforeAll(async () => {
   const [u, v] = await User.create([{ email: "int-a@example.com" }, { email: "int-b@example.com" }]);
   orgA = await createOrganization(String(u._id), { businessName: "Hooks; Co", trades: ["general"], currency: "USD", taxRateBps: 0 });
   const orgB = await createOrganization(String(v._id), { businessName: "Other", trades: ["general"], currency: "USD", taxRateBps: 0 });
+  await onTeamPlan(orgA._id);
+  await onTeamPlan(orgB._id);
   A = { orgId: String(orgA._id), userId: String(u._id) };
   B = { orgId: String(orgB._id), userId: String(v._id) };
 });

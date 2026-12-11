@@ -126,7 +126,11 @@ export function QuoteBuilder({ initial, org, initialCustomer, publicUrl, invoice
 
   // ---------- options ----------
   const switchOpt = (n: number) => { if (n === opt) return; setQ((cur) => { const o = withActive(cur, opt); return { ...cur, options: o, sections: o[n].sections }; }); setOpt(n); };
-  const addOpt = () => setQ((cur) => {
+  const addOpt = () => {
+    if (!org.canOptions && !q.options.length) return void toast.error("Good / better / best options come with Pro.", { action: { label: "See plans", onClick: () => window.location.assign("/settings/billing") } });
+    addOptState();
+  };
+  const addOptState = () => setQ((cur) => {
     if (cur.options.length >= MAX_OPTIONS) return cur;
     const base = cur.options.length ? withActive(cur, opt) : [{ _id: newId(), name: NAMES[0], sections: cur.sections }];
     const copy = { _id: newId(), name: NAMES[base.length] ?? `Option ${base.length + 1}`, sections: cloneSections(cur.sections) };

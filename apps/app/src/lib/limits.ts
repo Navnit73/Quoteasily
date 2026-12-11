@@ -1,20 +1,23 @@
 // Single source of truth for plan limits. Enforced server-side only.
-// Decided 2026-12-11: no billing yet, so the free plan gets everything. The plan machinery stays for when pricing returns.
+// Paid plans via Dodo Payments since 2026-12-11 (server/services/billing.ts keeps `subscription` in sync).
 export type Plan = "free" | "pro" | "team";
-export type Feature = "unlimitedQuotes" | "esign" | "customBranding" | "reminders" | "team" | "reports" | "integrations" | "ai";
+export type Feature = "unlimitedQuotes" | "esign" | "customBranding" | "reminders" | "options" | "invoices" | "team" | "reports" | "integrations" | "ai";
 
+const PRO: Feature[] = ["unlimitedQuotes", "esign", "customBranding", "reminders", "options", "invoices"];
 export const PLAN_LIMITS: Record<Plan, { quotesPerMonth: number; users: number; aiDraftsPerDay: number; features: Feature[] }> = {
-  free: { quotesPerMonth: Infinity, users: Infinity, aiDraftsPerDay: 0, features: ["unlimitedQuotes", "esign", "customBranding", "reminders"] },
-  pro: { quotesPerMonth: Infinity, users: Infinity, aiDraftsPerDay: 0, features: ["unlimitedQuotes", "esign", "customBranding", "reminders"] },
-  team: { quotesPerMonth: Infinity, users: Infinity, aiDraftsPerDay: 50, features: ["unlimitedQuotes", "esign", "customBranding", "reminders", "team", "reports", "integrations", "ai"] },
+  free: { quotesPerMonth: 10, users: 1, aiDraftsPerDay: 0, features: ["esign", "customBranding"] },
+  pro: { quotesPerMonth: Infinity, users: 1, aiDraftsPerDay: 0, features: PRO },
+  team: { quotesPerMonth: Infinity, users: 5, aiDraftsPerDay: 50, features: [...PRO, "team", "reports", "integrations", "ai"] },
 };
+
+export const PLAN_LABEL: Record<Plan, string> = { free: "Free", pro: "Pro", team: "Team" };
 
 export type SubscriptionLike = { plan?: Plan | null; status?: string | null } | null | undefined;
 
-/** Lapsed (canceled/past_due) subscriptions fall back to free limits. */
+/** past_due is Dodo's renewal grace period, so access stays; on_hold, paused and canceled fall back to free. */
 export function effectivePlan(sub: SubscriptionLike): Plan {
   if (!sub?.plan || sub.plan === "free") return "free";
-  return sub.status === "active" || sub.status === "trialing" ? sub.plan : "free";
+  return sub.status === "active" || sub.status === "trialing" || sub.status === "past_due" ? sub.plan : "free";
 }
 
 export const limits = (sub: SubscriptionLike) => PLAN_LIMITS[effectivePlan(sub)];
@@ -23,6 +26,10 @@ export const can = (sub: SubscriptionLike, feature: Feature) => limits(sub).feat
 export class PlanLimitError extends Error {
   name = "PlanLimitError";
   constructor(public feature: string) {
-    super(`Your plan doesn't include ${feature}. Upgrade to continue.`);
+    super(`Your plan doesn't include ${feature}. Upgrade in Settings, Billing.`);
   }
+}
+
+export function requireFeature(sub: SubscriptionLike, feature: Feature, what: string) {
+  if (!can(sub, feature)) throw new PlanLimitError(what);
 }

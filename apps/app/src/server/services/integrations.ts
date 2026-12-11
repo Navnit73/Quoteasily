@@ -1,4 +1,5 @@
 import { createHmac, randomBytes } from "node:crypto";
+import { can } from "@/lib/limits";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { Organization } from "@/models/Organization";
@@ -65,8 +66,8 @@ export function buildIcs(name: string, events: { uid: string; date: Date; title:
 /** Feed for a calendar token: open quotes' expiry dates and unpaid invoices' due dates. Null for an unknown token. */
 export async function calendarFeed(token: string, appUrl: string) {
   if (typeof token !== "string" || token.length < 20 || token.length > 100) return null;
-  const org = await Organization.findOne({ calendarToken: token }).select("name").lean();
-  if (!org) return null;
+  const org = await Organization.findOne({ calendarToken: token }).select("name subscription").lean();
+  if (!org || !can(org.subscription as never, "integrations")) return null;
   const ctx = { orgId: String(org._id) };
   const [quotes, invoices] = await Promise.all([
     Quote.find(scoped(ctx, { status: { $in: ["sent", "viewed"] as QuoteStatus[] }, validUntil: { $ne: null } })).select("number title validUntil").lean(),
@@ -153,7 +154,8 @@ export async function deliver(orgId: string, hook: Hook, type: string, data: Rec
 export async function emitWebhooks(orgId: string, entity: string, entityId: unknown, action: string, send?: Deliver) {
   const type = webhookEventFor(entity, action);
   if (!type) return 0;
-  const org = await Organization.findById(orgId).select("webhooks currency").lean();
+  const org = await Organization.findById(orgId).select("webhooks currency subscription").lean();
+  if (!can(org?.subscription as never, "integrations")) return 0;
   const hooks = (org?.webhooks ?? []).filter((h) => h.active !== false && h.events.includes(type));
   if (!hooks.length) return 0;
   const ctx = { orgId };

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getTenant } from "@/server/tenant";
+import { can } from "@/lib/limits";
+import { UpgradeState } from "@/components/UpgradeState";
 import { Organization } from "@/models/Organization";
 import { WEBHOOK_EVENTS } from "@/server/services/integrations";
 import { PageBody, PageHeader, EmptyState } from "@/components/layout/Page";
@@ -21,7 +23,9 @@ export default async function IntegrationsPage() {
       <PageHeader title="Settings" />
       <PageBody>
         <SettingsNav current="integrations" />
-        {!manager || !org ? (
+        {!can(t.org.subscription, "integrations") ? (
+          <UpgradeState title="Integrations come with the Team plan" body="QuickBooks exports, the calendar feed and webhooks. Upgrade to Team to turn them on." />
+        ) : !manager || !org ? (
           <EmptyState title="Integrations are for owners and admins" body="Ask an owner or admin to set up exports, the calendar feed or webhooks." />
         ) : (
           <IntegrationsPanel

@@ -208,6 +208,9 @@ importers:
       cn:
         specifier: ^0.5.2
         version: 0.5.2
+      dodopayments:
+        specifier: ^2.65.0
+        version: 2.65.0
       lucide-react:
         specifier: ^1.89.0
         version: 1.89.0(@types/react@19.3.3)(react@19.1.0)
@@ -2346,6 +2349,10 @@ packages:
   doctrine@2.1.0:
     resolution: {integrity: sha512-35mSku4ZXK0vfCuHEDAwt55dg2jNajHZ1odvF+8SSr82EsZY4QmXfuWso8oEd8zRhVObSN18aM0CjSdoBX7zIw==}
     engines: {node: '>=0.10.0'}
+
+  dodopayments@2.65.0:
+    resolution: {integrity: sha512-8/1n2GH/fI1R+Z3CY72QOTK8hyaN8CaN1+IPWw5v6GraAV5Tag2724i5Wieayr9E987C1FgptuturhHDXpJeAA==}
+    hasBin: true
 
   dot-prop@6.0.1:
     resolution: {integrity: sha512-tE7ztYzXHIeyvc7N+hR3oi7FIbf/NIjVP9hmAt3yMXzrQ072/fpjGLx2GxNxGxUl5V73MEqYzioOMoVhGMJ5cA==}
@@ -6209,6 +6216,10 @@ snapshots:
   doctrine@2.1.0:
     dependencies:
       esutils: 2.0.3
+
+  dodopayments@2.65.0:
+    dependencies:
+      standardwebhooks: 1.1.1
 
   dot-prop@6.0.1:
     dependencies:
