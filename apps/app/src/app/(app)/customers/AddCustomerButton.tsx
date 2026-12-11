@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { CustomerForm } from "@/components/CustomerForm";
+import dynamic from "next/dynamic";
+// The form (react-hook-form + zod) only loads when the sheet opens, keeping it out of this page's first load.
+const CustomerForm = dynamic(() => import("@/components/CustomerForm").then((m) => m.CustomerForm), { loading: () => <div className="h-72" aria-busy /> });
 
 export function AddCustomerButton() {
   const [open, setOpen] = useState(false);

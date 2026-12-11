@@ -1,6 +1,8 @@
 // Fixed-window rate limiter. Uses Upstash Redis REST when configured,
 // otherwise an in-memory map (fine for dev and a single instance).
 const mem = new Map<string, { count: number; reset: number }>();
+const MEM_SWEEP_AT = 5_000;
+export const rateLimitMemSize = () => mem.size; // for tests
 
 export class RateLimitError extends Error {
   name = "RateLimitError";
@@ -25,6 +27,8 @@ export async function rateLimit(key: string, max: number, windowSec: number): Pr
     // Redis down: fall through to memory rather than locking users out.
   }
   const now = Date.now();
+  // Keys are per IP/email/user and never come back on their own; drop expired ones so the map can't grow without bound.
+  if (mem.size >= MEM_SWEEP_AT) for (const [k, v] of mem) if (v.reset < now) mem.delete(k);
   const e = mem.get(key);
   if (!e || e.reset < now) { mem.set(key, { count: 1, reset: now + windowSec * 1000 }); return; }
   if (++e.count > max) throw new RateLimitError();

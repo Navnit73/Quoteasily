@@ -150,7 +150,7 @@ describe("quotes", () => {
     const edited = await quotesRepo.get(B, id);
     expect(edited?.signature).toBeUndefined();
     expect(edited?.status).toBe("sent");
-    expect(edited?.versions).toHaveLength(1);
+    expect((await Quote.findById(id).lean())?.versions).toHaveLength(1);
   });
 });
 

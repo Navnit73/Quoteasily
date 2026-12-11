@@ -33,11 +33,11 @@ const QuoteSchema = new Schema(
   {
     organizationId: orgRef,
     number: { type: String, required: true },
-    customerId: { type: Schema.Types.ObjectId, ref: "Customer", index: true },
+    customerId: { type: Schema.Types.ObjectId, ref: "Customer" },
     createdBy: { type: Schema.Types.ObjectId, ref: "User" },
     jobAddress: AddressSchema,
     title: { type: String, default: "New quote", maxlength: 200 },
-    status: { type: String, enum: QUOTE_STATUSES, default: "draft", index: true },
+    status: { type: String, enum: QUOTE_STATUSES, default: "draft" },
     sections: [SectionSchema],
     // Good/better/best variants (Phase 2); each option is a full set of sections.
     options: [{ name: String, sections: [SectionSchema], totals: TotalsSchema }],
@@ -75,6 +75,15 @@ const QuoteSchema = new Schema(
 );
 QuoteSchema.index({ organizationId: 1, number: 1 }, { unique: true });
 QuoteSchema.index({ organizationId: 1, status: 1, updatedAt: -1 });
+// Each index below serves a measured hot query (scripts/bench.mts); without them MongoDB scans and sorts every quote of the org.
+QuoteSchema.index({ organizationId: 1, updatedAt: -1 }); // quotes list, no status filter
+QuoteSchema.index({ organizationId: 1, customerId: 1, updatedAt: -1 }); // a customer's quotes
+QuoteSchema.index({ organizationId: 1, createdAt: -1 }); // Free plan monthly cap
+QuoteSchema.index({ organizationId: 1, sentAt: -1 }); // Reports
+QuoteSchema.index({ organizationId: 1, acceptedAt: -1 }); // Reports
+QuoteSchema.index({ organizationId: 1, declinedAt: -1 }); // Reports
+QuoteSchema.index({ status: 1, sentAt: 1 }); // hourly follow-up job, across all orgs
+QuoteSchema.index({ status: 1, validUntil: 1 }); // hourly expiry job, across all orgs
 QuoteSchema.index({ organizationId: 1, title: "text", number: "text" });
 
 export type QuoteDoc = InferSchemaType<typeof QuoteSchema>;

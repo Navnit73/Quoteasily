@@ -22,13 +22,16 @@ export const quotesRepo = {
     ]);
     return { items, total, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
   },
-  get: (ctx: TenantCtx, id: string) => (isId(id) ? Quote.findOne(scoped(ctx, { _id: id })).lean() : null),
+  // Sent snapshots (`versions`) grow with every send and only markSent needs their count, so reads skip them.
+  get: (ctx: TenantCtx, id: string) => (isId(id) ? Quote.findOne(scoped(ctx, { _id: id })).select("-versions").lean() : null),
+  versionCount: async (ctx: TenantCtx, id: string) =>
+    isId(id) ? ((await Quote.findOne(scoped(ctx, { _id: id }), { n: { $size: { $ifNull: ["$versions", []] } } }).lean()) as { n?: number } | null)?.n ?? 0 : 0,
   create: (ctx: TenantCtx, doc: Partial<QuoteDoc>) => Quote.create({ ...doc, organizationId: ctx.orgId }),
   update: (ctx: TenantCtx, id: string, update: Record<string, unknown>) =>
-    isId(id) ? Quote.findOneAndUpdate(scoped(ctx, { _id: id }), update, { returnDocument: "after", runValidators: true }).lean() : null,
+    isId(id) ? Quote.findOneAndUpdate(scoped(ctx, { _id: id }), update, { returnDocument: "after", runValidators: true, projection: { versions: 0 } }).lean() : null,
   /** Update only if the quote still matches `extra` (e.g. an expected editRev). Null when it doesn't. */
   updateWhere: (ctx: TenantCtx, id: string, extra: Record<string, unknown>, update: Record<string, unknown>) =>
-    isId(id) ? Quote.findOneAndUpdate(scoped(ctx, { _id: id, ...extra }), update, { returnDocument: "after", runValidators: true }).lean() : null,
+    isId(id) ? Quote.findOneAndUpdate(scoped(ctx, { _id: id, ...extra }), update, { returnDocument: "after", runValidators: true, projection: { versions: 0 } }).lean() : null,
   remove: (ctx: TenantCtx, id: string) => (isId(id) ? Quote.deleteOne(scoped(ctx, { _id: id })) : null),
   countSince: (ctx: TenantCtx, since: Date) => Quote.countDocuments(scoped(ctx, { createdAt: { $gte: since } })),
   async statusStats(ctx: TenantCtx) {

@@ -10,8 +10,11 @@ const WON: QuoteStatus[] = ["accepted", "invoiced", "paid"];
 const UNPAID: InvoiceStatus[] = ["draft", "sent", "partially_paid"];
 
 /** "2026-12" in the org's timezone, so a late-evening acceptance lands in the right month. */
+const formatters = new Map<string, Intl.DateTimeFormat>(); // building one is slow; reuse per timezone
 const monthKey = (d: Date, tz: string) => {
-  const p = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit" }).formatToParts(d);
+  let f = formatters.get(tz);
+  if (!f) formatters.set(tz, (f = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit" })));
+  const p = f.formatToParts(d);
   return `${p.find((x) => x.type === "year")!.value}-${p.find((x) => x.type === "month")!.value}`;
 };
 /** The last `n` month keys ending with the month of `now`. */
@@ -28,7 +31,11 @@ export async function buildReport(ctx: TenantCtx, { from, to, tz = "UTC", now = 
   const [sent, decided, wonYear, invoices, payments, members] = await Promise.all([
     Quote.find(scoped(ctx, { sentAt: range })).select("createdBy totals").lean(),
     Quote.find(scoped(ctx, { $or: [{ acceptedAt: range }, { declinedAt: range }] })).select("createdBy status totals acceptedAt").lean(),
-    Quote.find(scoped(ctx, { status: { $in: WON }, acceptedAt: { $gte: new Date(now.getTime() - 400 * 86_400_000) } })).select("totals acceptedAt").lean(),
+    // revenue by month is summed in MongoDB: about 13 rows back instead of every won quote of the last 400 days
+    Quote.aggregate<{ _id: string; value: number }>([
+      { $match: scoped(ctx, { status: { $in: WON }, acceptedAt: { $gte: new Date(now.getTime() - 400 * 86_400_000) } }) },
+      { $group: { _id: { $dateToString: { format: "%Y-%m", date: "$acceptedAt", timezone: tz } }, value: { $sum: "$totals.total" } } },
+    ]),
     Invoice.find(scoped(ctx, { status: { $in: UNPAID } })).select("totals amountPaid dueDate").lean(),
     Payment.find(scoped(ctx, { paidAt: range })).select("amount").lean(),
     Membership.find({ organizationId: ctx.orgId }).populate<{ userId: { _id: unknown; name?: string; email: string } }>("userId", "name email").lean(),
@@ -39,7 +46,7 @@ export async function buildReport(ctx: TenantCtx, { from, to, tz = "UTC", now = 
 
   const months = lastMonths(now, 12, tz);
   const byMonth = new Map(months.map((k) => [k, 0]));
-  for (const q of wonYear) { const k = monthKey(q.acceptedAt!, tz); if (byMonth.has(k)) byMonth.set(k, byMonth.get(k)! + (q.totals?.total ?? 0)); }
+  for (const r of wonYear) if (byMonth.has(r._id)) byMonth.set(r._id, r.value);
 
   const people = new Map(members.filter((m) => m.userId).map((m) => [String(m.userId._id), { name: m.userId.name || m.userId.email, sent: 0, won: 0, decided: 0, wonValue: 0 }]));
   const person = (id: unknown) => people.get(String(id));

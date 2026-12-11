@@ -1,5 +1,25 @@
 # Changelog
 
+## Performance pass (2026-12-11)
+
+Benchmarked with `scripts/bench.mts` (32k quotes, 60k activity events) and a 20-connection load test against a production build.
+
+### Changed
+- New indexes for the quote list, a customer's quotes, the monthly quote cap, Reports and the hourly jobs; invoices list; payments by date; activity indexes now include `_id` so the dashboard and notifications no longer sort the whole log in memory.
+- Reports sums revenue by month in MongoDB and reuses one date formatter (was one per quote): 4 → 64 req/s under load.
+- The follow-up job loads only the fields the email needs and fetches orgs and customers once per run (33 MB → 6 MB per run on the benchmark data).
+- Quote reads and saves no longer load the sent-version snapshots.
+- One membership and one business query per request, shared by the tenant lookup and the business switcher (was four).
+- Customer form loads on demand: /customers 364 → 246 kB first load, quote builder 396 → 284 kB.
+- MongoDB pool 20 (2 kept warm), 5s server-selection timeout.
+
+### Fixed
+- The in-memory rate limiter never forgot expired keys, so its memory grew with every new IP, email and user.
+
+### After deploying
+Run `pnpm db:indexes` against production once to drop the indexes these replace (single-field `status` and `customerId` on quotes, the old activity indexes). New indexes are built automatically on start.
+
+
 ## Paid plans with Dodo Payments (2026-12-11)
 
 ### Decided

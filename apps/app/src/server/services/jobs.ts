@@ -44,16 +44,28 @@ async function sendFollowUps(now: Date, send: NonNullable<Opts["send"]>, appUrl:
       { $or: [{ followUpsSent: { $exists: false } }, { followUpsSent: { $lt: FOLLOW_UP_DAYS.length } }] },
       { $or: [{ validUntil: null }, { validUntil: { $gt: now } }] },
     ],
-  }).lean();
+  })
+    // only what the email needs: sections and snapshots can be large, and this runs across every org
+    .select("organizationId customerId number title sentAt validUntil followUpsSent publicToken taxRateBps discount deposit sections.items.qty sections.items.unitPrice sections.items.optional sections.items.selected sections.items.taxable options.sections.items.qty options.sections.items.unitPrice options.sections.items.optional options.sections.items.selected options.sections.items.taxable")
+    .lean();
+  const due = candidates.filter((q) => now.getTime() >= q.sentAt!.getTime() + FOLLOW_UP_DAYS[q.followUpsSent ?? 0] * DAY);
+  if (!due.length) return 0;
+
+  // one query each for the orgs and customers involved, instead of two per quote
+  const [orgList, customerList] = await Promise.all([
+    Organization.find({ _id: { $in: [...new Set(due.map((q) => String(q.organizationId)))] } }).lean(),
+    Customer.find({ _id: { $in: due.map((q) => q.customerId) } }).select("organizationId name email").lean(),
+  ]);
+  const orgs = new Map(orgList.map((o) => [String(o._id), o]));
+  const customers = new Map(customerList.map((c) => [String(c._id), c]));
 
   let n = 0;
-  for (const q of candidates) {
+  for (const q of due) {
     const done = q.followUpsSent ?? 0;
-    if (now.getTime() < q.sentAt!.getTime() + FOLLOW_UP_DAYS[done] * DAY) continue;
-    const org = await Organization.findById(q.organizationId).lean();
+    const org = orgs.get(String(q.organizationId));
     if (!org || org.followUpsEnabled === false || !can(org.subscription as never, "reminders")) continue;
-    const customer = await Customer.findOne({ _id: q.customerId, organizationId: q.organizationId }).lean();
-    if (!customer?.email) continue;
+    const customer = customers.get(String(q.customerId));
+    if (!customer?.email || String(customer.organizationId) !== String(q.organizationId)) continue;
 
     // Claim this reminder before sending, so two runs can never send it twice.
     const claimed = await Quote.updateOne(

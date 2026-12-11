@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Types } from "mongoose";
+import { Quote } from "@/models/Quote";
 import { startDb, stopDb } from "./setup-db";
 import { User } from "@/models/User";
 import { createOrganization } from "@/server/services/onboarding";
@@ -62,7 +63,8 @@ describe("good / better / best options", () => {
   it("snapshots every option when the quote is sent", async () => {
     const q = await createQuote(A, org.toObject());
     await saveQuote(A, String(q._id), threeOptions());
-    const sent = await markSent(A, String(q._id), {});
+    await markSent(A, String(q._id), {});
+    const sent = await Quote.findById(q._id).lean(); // reads skip snapshots, so check the stored document
     expect(sent!.versions.at(-1)!.options).toHaveLength(3);
   });
 

@@ -28,14 +28,21 @@ export const getUserId = cache(async (): Promise<string> => {
 export const ORG_COOKIE = "qe_org";
 
 /** The signed-in user's organization. The org id always comes from the membership, never the client. */
-export const getTenant = cache(async (): Promise<Tenant> => {
+// One membership query and one org query per request, shared by getTenant and getMyOrgs (the app layout calls both).
+const myMemberships = cache(async () => {
   const userId = await getUserId();
   await connectDb();
-  const all = await Membership.find({ userId }).sort({ createdAt: 1 }).lean();
+  const memberships = await Membership.find({ userId }).sort({ createdAt: 1 }).lean();
+  const orgs = memberships.length ? await Organization.find({ _id: { $in: memberships.map((m) => m.organizationId) } }).lean() : [];
+  return { userId, memberships, orgs: new Map(orgs.map((o) => [String(o._id), o])) };
+});
+
+export const getTenant = cache(async (): Promise<Tenant> => {
+  const { userId, memberships: all, orgs } = await myMemberships();
   const wanted = (await cookies()).get(ORG_COOKIE)?.value;
   const m = all.find((x) => wanted && String(x.organizationId) === wanted) ?? all[0];
   if (!m) redirect("/onboarding");
-  const org = await Organization.findById(m.organizationId).lean();
+  const org = orgs.get(String(m.organizationId));
   if (!org) redirect("/onboarding");
   return { userId, orgId: String(m.organizationId), role: m.role as Role, org: org as Tenant["org"] };
 });
@@ -46,8 +53,9 @@ export function requireRole(t: Pick<Tenant, "role">, min: Role) {
 
 /** Every business the user belongs to, for the switcher. */
 export const getMyOrgs = cache(async () => {
-  const userId = await getUserId();
-  await connectDb();
-  const all = await Membership.find({ userId }).sort({ createdAt: 1 }).populate<{ organizationId: { _id: unknown; name: string } }>("organizationId", "name").lean();
-  return all.filter((m) => m.organizationId).map((m) => ({ id: String(m.organizationId._id), name: m.organizationId.name, role: m.role as Role }));
+  const { memberships, orgs } = await myMemberships();
+  return memberships.flatMap((m) => {
+    const o = orgs.get(String(m.organizationId));
+    return o ? [{ id: String(o._id), name: o.name, role: m.role as Role }] : [];
+  });
 });

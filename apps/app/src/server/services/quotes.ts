@@ -125,7 +125,7 @@ export async function duplicateQuote(ctx: TenantCtx, org: Org, id: string) {
 export async function markSent(ctx: TenantCtx, id: string, meta: Record<string, unknown>) {
   const q = await quotesRepo.get(ctx, id);
   if (!q) throw new NotFoundError();
-  const version = (q.versions?.length ?? 0) + 1;
+  const version = (await quotesRepo.versionCount(ctx, id)) + 1;
   const status = ["draft", "expired"].includes(q.status) ? "sent" : q.status;
   const updated = await quotesRepo.update(ctx, id, {
     $set: { status, sentAt: new Date(), version, followUpsSent: 0 }, // reminders restart from each send

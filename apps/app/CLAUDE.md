@@ -12,7 +12,10 @@ pnpm seed         # demo org: demo@quoteasily.com / demo-password (wipes and rec
 pnpm typecheck && pnpm lint && pnpm test && pnpm build   # all must pass before you call work done
 pnpm e2e          # Playwright smoke test; needs the app running (E2E_BASE_URL=http://localhost:3001)
 pnpm db:indexes   # sync Mongo indexes; run against production after deploys that change models
+pnpm bench:db     # performance: throwaway in-memory MongoDB on :27027 (never .env.local, which is Atlas)
+pnpm bench seed && pnpm bench run   # 32k quotes; prints p50/p95 and each query's plan (index used, docs examined)
 ```
+**Never run `pnpm e2e` without `E2E_BASE_URL`, and never run `pnpm seed` as-is:** both fall back to `.env.local`, whose `MONGODB_URI` is the Atlas database.
 `pnpm test` spins up an in-memory MongoDB, using the cached binary pinned by `MONGOMS_VERSION=8.2.6`.
 
 ## Architecture (read docs/PLAN.md for the full map)
@@ -62,6 +65,7 @@ pnpm db:indexes   # sync Mongo indexes; run against production after deploys tha
 - `next.config.ts` sets `turbopack.root` to this folder (the repo root has another lockfile) and lists `@react-pdf/renderer` and `mongoose` under `serverExternalPackages`.
 - react-pdf: built-in Helvetica only. Logos must be PNG or JPG; WebP and HEIC are skipped.
 - Mongoose 9: use `returnDocument: "after"`, not `new: true`.
+- **Performance rules (benchmarked 2026-12-11, `scripts/bench.mts`):** every list query needs an index whose fields match its filter then its sort exactly (ActivityLog sorts by `createdAt` *and* `_id`, so both are in its indexes). Check new queries with `pnpm bench run`: the plan must show IXSCAN with no SORT stage, and documents examined close to documents returned. `quotesRepo.get/update` skip the `versions` snapshots; read them directly only when you need them. Aggregate per-period numbers in MongoDB rather than loading documents into JS. Load forms behind a tap (react-hook-form + zod) with `next/dynamic`.
 - Zod 4: write optional text as `.transform(...).optional()`. The other order makes the key required in the inferred type.
 - Vitest needs `oxc.jsx` automatic (already configured) and aliases `server-only` to `tests/empty.ts`.
 

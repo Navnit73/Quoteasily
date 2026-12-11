@@ -31,6 +31,7 @@ InvoiceSchema.index({ organizationId: 1, number: 1 }, { unique: true });
 // one invoice per quote
 InvoiceSchema.index({ organizationId: 1, quoteId: 1 }, { unique: true, partialFilterExpression: { quoteId: { $exists: true } } });
 InvoiceSchema.index({ organizationId: 1, status: 1, updatedAt: -1 });
+InvoiceSchema.index({ organizationId: 1, updatedAt: -1 }); // invoices list, no status filter
 
 export type InvoiceDoc = InferSchemaType<typeof InvoiceSchema>;
 export const Invoice: Model<InvoiceDoc> = models.Invoice ?? model("Invoice", InvoiceSchema);
@@ -49,4 +50,5 @@ const PaymentSchema = new Schema(
   },
   { timestamps: true },
 );
+PaymentSchema.index({ organizationId: 1, paidAt: -1 }); // Reports: collected in a period
 export const Payment: Model<InferSchemaType<typeof PaymentSchema>> = models.Payment ?? model("Payment", PaymentSchema);

@@ -16,8 +16,9 @@ const ActivityLogSchema = new Schema(
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );
-ActivityLogSchema.index({ organizationId: 1, createdAt: -1 });
-ActivityLogSchema.index({ organizationId: 1, entityId: 1, createdAt: -1 });
+// _id is in both because every read sorts by { createdAt: -1, _id: -1 }; without it MongoDB sorts the whole org log in memory
+ActivityLogSchema.index({ organizationId: 1, createdAt: -1, _id: -1 });
+ActivityLogSchema.index({ organizationId: 1, entityId: 1, createdAt: -1, _id: -1 });
 
 export const ActivityLog: Model<InferSchemaType<typeof ActivityLogSchema>> = models.ActivityLog ?? model("ActivityLog", ActivityLogSchema);
 

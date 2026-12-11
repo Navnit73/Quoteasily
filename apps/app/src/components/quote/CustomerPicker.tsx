@@ -4,7 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Plus, Search, User } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
-import { CustomerForm } from "@/components/CustomerForm";
+import dynamic from "next/dynamic";
+// The form (react-hook-form + zod) only loads when the sheet opens, keeping it out of this page's first load.
+const CustomerForm = dynamic(() => import("@/components/CustomerForm").then((m) => m.CustomerForm), { loading: () => <div className="h-72" aria-busy /> });
 import { useDebounced } from "@/hooks/useDebounced";
 import type { BCustomer } from "./types";
 
