@@ -1,68 +1,69 @@
-# Deploying to a VPS (quoteasily.com + app.quoteasily.com)
+# Deploying (quoteasily.com + app.quoteasily.com)
 
-One server runs everything with Docker Compose (`deploy/` at the repo root):
+Both sites run on a **shared VPS** (36.50.82.106) next to other sites, with no Docker. Same pattern as the other sites there:
 
 ```
-Internet ─▶ Caddy :80/:443 (automatic Let's Encrypt HTTPS)
-             ├─ quoteasily.com      ─▶ web  (marketing site, Next 16 standalone)
+Internet ─▶ nginx :80/:443 (Let's Encrypt via certbot)
+             ├─ quoteasily.com      ─▶ pm2 "quoteasily-web"  127.0.0.1:3020 (marketing, Next 16 standalone)
              ├─ www.quoteasily.com  ─▶ 301 to quoteasily.com
-             └─ app.quoteasily.com  ─▶ app  (SaaS, Next 15 standalone)
-                                       /uploads/* served by Caddy from the uploads volume
-             app ─▶ mongo (MongoDB 8, private network only, data in a volume)
+             └─ app.quoteasily.com  ─▶ pm2 "quoteasily-app"  127.0.0.1:3021 (SaaS, Next 15 standalone)
+                                       /uploads/* served by nginx from /var/www/quoteasily-uploads
+             app ─▶ MongoDB Atlas (cluster "invoice", database "quote")
 ```
 
-## 1. Server
-- Ubuntu 24.04 LTS, at least 2 vCPU / 4 GB RAM (builds run on the server), 40 GB disk.
-- Create a non-root user with sudo and SSH-key login; disable password SSH.
-- Install Docker Engine and the Compose plugin (docs.docker.com/engine/install/ubuntu), then add the user to the `docker` group.
-- Firewall: `sudo ufw allow OpenSSH && sudo ufw allow 80,443/tcp && sudo ufw allow 443/udp && sudo ufw enable`. MongoDB is never published to the internet.
-- Enable unattended security upgrades: `sudo apt install unattended-upgrades`.
+| What | Where (on the server) |
+|---|---|
+| Checkout | `/home/deploy/apps/quoteasily` (user `deploy`) |
+| Secrets | `/home/deploy/apps/quoteasily/.env.production` (mode 600, never committed) |
+| Processes | `ecosystem.config.cjs` at the repo root |
+| Deploy script | `scripts/deploy.sh` |
+| nginx | `/etc/nginx/sites-enabled/quoteasily.com`, a copy of `deploy/nginx/quoteasily.conf` |
+| Uploads | `/var/www/quoteasily-uploads` |
 
-## 2. DNS
-A records (and AAAA if the VPS has IPv6) pointing to the server IP:
-`quoteasily.com`, `www.quoteasily.com`, `app.quoteasily.com`. Wait until they resolve before the first deploy, so Caddy can get certificates.
+## Automatic deploys
+Every push to `main` runs `.github/workflows/deploy.yml`: marketing lint, page checks and build, plus the app's full checks (`app-ci.yml`). If they pass, it SSHes in as `deploy` and runs `scripts/deploy.sh` from the commit being deployed. Run it by hand from the Actions tab with "Run workflow".
 
-## 3. First deploy
+`scripts/deploy.sh` takes a lock, pulls, installs, builds both sites, reloads PM2 and checks `/` and `/api/health`. On any failure it puts back the previous commit and builds automatically. Each site restarts for a few seconds; the other sites on the server are never touched.
+
+GitHub repository secrets (Settings → Secrets and variables → Actions):
+- `HOST`: `36.50.82.106`
+- `USERNAME`: `deploy`
+- `SSH_KEY`: the private key whose public half is in `/home/deploy/.ssh/authorized_keys` (comment `github-actions-quoteasily`)
+
+## Manual operations (as `deploy`)
 ```bash
-git clone <repo-url> ~/quoteasily.com && cd ~/quoteasily.com/deploy
-cp .env.example .env
-nano .env        # domains, ACME email, Mongo password (letters/digits), AUTH_SECRET (openssl rand -base64 32), Resend key
-./deploy.sh      # pulls, builds both images, starts the stack, waits for the app health check
+cd ~/apps/quoteasily
+bash scripts/deploy.sh                    # deploy origin/main
+bash scripts/deploy.sh <sha-or-ref>       # deploy or roll back to a specific commit
+FORCE=1 bash scripts/deploy.sh            # rebuild the same commit (after editing .env.production)
+pm2 ls; pm2 logs quoteasily-app --lines 100
 ```
-Check `https://quoteasily.com` and `https://app.quoteasily.com/api/health` (`{"ok":true}`).
+Changing `.env.production` needs a redeploy (`FORCE=1`): `NEXT_PUBLIC_*` is baked in at build time and PM2 reads the rest on reload.
 
-## 4. Updates
-`./deploy/deploy.sh` on the server: `git pull`, rebuild, restart with only seconds of downtime. Roll back with `git checkout <previous-commit> && ./deploy/deploy.sh`.
+## Environment (`.env.production`)
+`NEXT_PUBLIC_APP_URL`, `AUTH_URL` (both `https://app.quoteasily.com`), `AUTH_COOKIE_DOMAIN=.quoteasily.com`, `AUTH_SECRET`, `MONGODB_URI`, `RESEND_API_KEY`, `EMAIL_FROM`, `UPLOAD_DIR=/var/www/quoteasily-uploads`, optional `GOOGLE_*`, `S3_*`, `UPSTASH_*`. `DEV_FALLBACKS` must stay unset; the deploy script refuses to run if it is set. A new app variable goes here and in `apps/app/.env.example`.
 
-## 5. Services the app needs
-- **Email (Resend):** verify the sending domain (SPF/DKIM DNS records), set `RESEND_API_KEY` and `EMAIL_FROM`.
-- **Google login (optional):** OAuth client redirect URI `https://app.quoteasily.com/api/auth/callback/google`; set `GOOGLE_CLIENT_ID/SECRET`.
-- **Uploads:** stored on the `uploads` volume by default. To use Cloudflare R2/S3 instead, fill the `S3_*` values (bucket with a public domain and CORS `PUT` from the app domain).
-- **Payments:** none. The app never takes money (no Stripe); contractors record what their customers paid them.
-- **Background jobs:** quote expiry and customer follow-up emails run hourly inside the app container (no cron needed). They need `RESEND_API_KEY` to send. Leave `JOBS_DISABLED` empty unless you run extra app replicas.
+## First-time setup (already done once; for a new server)
+1. As root: `install -d -o deploy -g deploy /var/www/quoteasily-uploads`; as `deploy`: `git clone https://github.com/Navnit73/Quoteasily.git ~/apps/quoteasily`, then create `.env.production`.
+2. DNS: A records for `quoteasily.com`, `www.quoteasily.com`, `app.quoteasily.com` → the server IP.
+3. Certificate (needs DNS): `certbot certonly --webroot -w /var/www/html -d quoteasily.com -d www.quoteasily.com -d app.quoteasily.com`.
+4. nginx: copy `deploy/nginx/quoteasily.conf` to `/etc/nginx/sites-available/quoteasily.com`, link it into `sites-enabled`, then `nginx -t && systemctl reload nginx` (reload is graceful; other sites keep serving).
+5. Atlas → Network Access: allow the server IP.
+6. First deploy: `bash scripts/deploy.sh`. PM2 already starts on boot (`pm2-deploy` service), and the deploy runs `pm2 save`.
 
-## 6. Database
-- MongoDB indexes are created automatically when the app starts (Mongoose `autoIndex`). Indexes removed from schemas are not dropped automatically; drop them by hand in `mongosh` when needed.
-- Shell access: `cd deploy && docker compose exec mongo mongosh -u "$MONGO_ROOT_USER" -p --authenticationDatabase admin quoteeasily`.
-- Prefer MongoDB Atlas later? Set the app's `MONGODB_URI` to the Atlas string in `docker-compose.yml` and remove the `mongo` service.
+## Services the app needs
+- **Email (Resend):** verify the sending domain (SPF/DKIM), set `RESEND_API_KEY` and `EMAIL_FROM`.
+- **Google login (optional):** redirect URI `https://app.quoteasily.com/api/auth/callback/google`.
+- **Background jobs:** quote expiry and follow-up emails run hourly inside the app process (no cron). Keep a single app process.
+- **Payments:** none (no Stripe).
 
-## 7. Backups (do this on day one)
-`deploy/backup.sh` dumps MongoDB and archives uploads into `deploy/backups/`, keeping 14 days. Add it to cron:
-```
-30 3 * * * /home/<user>/quoteasily.com/deploy/backup.sh >> /home/<user>/backup.log 2>&1
-```
-Copy backups off the server (rclone/rsync to another machine or bucket); a backup on the same disk is not a backup. Test a restore once (command in the script).
+## Backups
+- Database: Atlas. The free tier has no automatic backups; use a paid tier or a scheduled `mongodump` before you have real customers.
+- Uploads: copy `/var/www/quoteasily-uploads` off the server regularly (rsync or rclone).
 
-## 8. Operations
-- Logs: `docker compose logs -f app` (or `web`, `caddy`, `mongo`).
-- Status: `docker compose ps`. Containers restart automatically after crashes and reboots.
-- Disk: `docker system df`; old images are pruned on every deploy.
-- Rate limiting is in-memory, which is correct for this single-instance setup. If you ever run more than one app container, set `UPSTASH_REDIS_REST_URL/TOKEN`.
-
-## 9. Smoke check after each deploy
+## Smoke check after each deploy
 Sign up, create a quote from a template, send it to yourself, open the link in a private window, accept it, and confirm the "accepted" email arrives.
 
-## Security checklist
-- `deploy/.env` is git-ignored; never commit it. Rotate `AUTH_SECRET` only if leaked (it signs out everyone).
-- `DEV_FALLBACKS` must stay unset in production (it would write emails to disk instead of sending).
-- Both sites send HSTS; the app and uploads send `X-Robots-Tag: noindex`.
+## Security
+- Use SSH keys; the `deploy` user has no sudo for this app.
+- Both sites send HSTS (`preload`): keep every subdomain on HTTPS. The app and uploads send `X-Robots-Tag: noindex`.

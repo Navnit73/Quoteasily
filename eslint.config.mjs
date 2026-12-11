@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "apps/**",
+    "ecosystem.config.cjs", // PM2 config: plain CommonJS on the server
   ]),
 ]);
 

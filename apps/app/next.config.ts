@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   // The marketing site lives at the repo root with its own lockfile; keep this app self-contained.
   turbopack: { root: path.resolve(__dirname) },
   outputFileTracingRoot: path.resolve(__dirname),
-  // Self-contained server for the Docker image (VPS deploy): node .next/standalone/server.js
+  // Self-contained server run by PM2 on the VPS (scripts/deploy.sh): node .next/standalone/server.js
   output: "standalone",
   serverExternalPackages: ["@react-pdf/renderer", "mongoose"],
   async headers() {

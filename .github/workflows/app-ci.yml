@@ -4,6 +4,7 @@ on:
     paths: ["apps/app/**", ".github/workflows/app-ci.yml"]
   pull_request:
     paths: ["apps/app/**", ".github/workflows/app-ci.yml"]
+  workflow_call: # reused by deploy.yml before every deploy
 
 defaults:
   run:

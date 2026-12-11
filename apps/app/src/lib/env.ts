@@ -4,7 +4,7 @@ import path from "node:path";
 export const devFallbacks = () => process.env.NODE_ENV !== "production" || process.env.DEV_FALLBACKS === "1";
 
 /**
- * Local-disk uploads: used on a single VPS (UPLOAD_DIR is a mounted volume served at /uploads by Caddy)
+ * Local-disk uploads: used on a single VPS (UPLOAD_DIR is a folder served at /uploads by nginx)
  * and in development (public/uploads, served by Next).
  */
 export const localUploadsEnabled = () => !!process.env.UPLOAD_DIR || devFallbacks();

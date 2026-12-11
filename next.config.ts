@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Self-contained server for the Docker image (VPS deploy): node .next/standalone/server.js
+  // Self-contained server run by PM2 on the VPS (scripts/deploy.sh): node .next/standalone/server.js
   output: "standalone",
   async headers() {
     return [

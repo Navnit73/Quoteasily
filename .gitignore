@@ -31,9 +31,6 @@ playwright-report/
 *.key
 
 # ---- Deploy (VPS) ----
-# deploy/.env holds production secrets; backups hold customer data.
-deploy/.env
-deploy/backups/
 
 # ---- Logs ----
 *.log

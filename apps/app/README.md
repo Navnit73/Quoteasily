@@ -32,5 +32,5 @@ No external accounts are needed for development: emails land in `.dev-mail/`, up
 - [docs/PLAN.md](docs/PLAN.md): folder structure, conventions and schemas
 - [docs/RESEARCH.md](docs/RESEARCH.md): competitor and contractor research behind the design
 - [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md): decisions made and what's deferred
-- [docs/DEPLOY.md](docs/DEPLOY.md): VPS deployment with Docker Compose + Caddy (`../../deploy/`), backups, operations
+- [docs/DEPLOY.md](docs/DEPLOY.md): VPS deployment (PM2 + nginx, auto-deployed by GitHub Actions), backups, operations
 - [CHANGELOG.md](CHANGELOG.md): what shipped and a manual test checklist

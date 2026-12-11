@@ -31,7 +31,7 @@ Decisions made instead of asking questions. Change any of them freely.
 - Emails are plain HTML templates (inline styles, table layout) rather than React Email, to avoid `react-dom/server` inside the App Router server bundle. Same output for customers.
 - PDFs use Helvetica (built into react-pdf) instead of Inter, which would need font files at render time. Logos must be PNG or JPG (react-pdf doesn't support WebP/HEIC).
 - Without `RESEND_API_KEY`, emails are written to `.dev-mail/` (only in development or with `DEV_FALLBACKS=1`).
-- **Hosting is a single VPS with Docker Compose** (Caddy, app, marketing site, self-hosted MongoDB 8), not Vercel. Uploads are stored on a Docker volume (`UPLOAD_DIR`) and served by Caddy; R2/S3 is optional. Rate limiting stays in-memory because there's one app instance.
+- **Hosting is a shared VPS with PM2 and nginx** (no Docker), not Vercel, decided 2026-12-11. The marketing site and the app run as two PM2 processes next to the owner's other sites; MongoDB is Atlas. Uploads are stored on disk (`UPLOAD_DIR`) and served by nginx; R2/S3 is optional. Rate limiting stays in-memory because there's one app instance.
 - Rate limiting uses Upstash Redis when configured, otherwise an in-memory window (per instance).
 - Light theme by default; the header switch saves dark mode per browser (`localStorage`).
 - Background jobs (expiry, follow-ups) run hourly inside the app process (`src/instrumentation.ts`), which fits the single app container. Set `JOBS_DISABLED=1` on extra replicas if the app is ever scaled out; jobs claim work atomically either way.

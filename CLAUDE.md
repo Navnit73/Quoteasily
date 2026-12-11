@@ -54,30 +54,21 @@ npm run check:pages  # page-cap, duplicate-keyword, link and title-length checks
 - Security headers in `next.config.ts`
 
 ### Deploy
-Deployed to the VPS together with the app. See **Deployment (VPS)** below. The site needs no environment variables. Production URL constants live in `src/lib/site.ts`: `SITE.url`, plus `signupUrl` and `loginUrl`, which point at the app. HSTS is sent with `preload`; only keep it if every subdomain, including `app.`, serves HTTPS. After a deploy that changes pages, resubmit `https://quoteasily.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+Deployed to the VPS together with the app. See **Deployment** below. The site needs no environment variables. Production URL constants live in `src/lib/site.ts`: `SITE.url`, plus `signupUrl` and `loginUrl`, which point at the app. HSTS is sent with `preload`; only keep it if every subdomain, including `app.`, serves HTTPS. After a deploy that changes pages, resubmit `https://quoteasily.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
-## Deployment (VPS, not Vercel)
-Both projects run on **one VPS with Docker Compose**. Everything lives in `deploy/`:
-- `docker-compose.yml`: four services.
-  - `caddy`: HTTPS via Let's Encrypt, reverse proxy, and serves `/uploads/*`
-  - `web`: marketing site
-  - `app`: SaaS app
-  - `mongo`: MongoDB 8, on the private network only
-- `Caddyfile`: `quoteasily.com` → `web`, `www.` → 301 to the apex, `app.quoteasily.com` → `app`.
-- `.env.example` is the template. Copy it to `deploy/.env` on the server; that file is git-ignored and must never be committed.
-- `deploy.sh`: git pull, build, `up -d`, then waits for the app health check. Run it for every release.
-- `backup.sh`: mongodump plus a tarball of the uploads, kept 14 days. Run it nightly from cron.
+## Deployment (shared VPS, PM2 + nginx, no Docker)
+Both projects run on **one shared VPS** next to the owner's other sites, as user `deploy` in `/home/deploy/apps/quoteasily`. Never do anything that could take the other sites down: no Docker, nothing on ports 80/443 except nginx, `nginx -t` before every reload.
+- `ecosystem.config.cjs` (repo root): two PM2 processes, `quoteasily-web` on 127.0.0.1:3020 and `quoteasily-app` on 127.0.0.1:3021, both Next `output: "standalone"`. The app's env comes from `.env.production` on the server (never committed).
+- `scripts/deploy.sh`: lock, pull, install, build both, reload PM2, health checks, automatic rollback. Run it for every release.
+- `deploy/nginx/quoteasily.conf`: the nginx site; `/uploads/*` is served from `/var/www/quoteasily-uploads`.
+- `.github/workflows/deploy.yml`: every push to `main` runs the checks (reusing `app-ci.yml`), then SSHes in and runs `scripts/deploy.sh`.
 
-The Dockerfiles are `/Dockerfile` (marketing, npm) and `apps/app/Dockerfile` (app, pnpm). Both builds use `output: "standalone"` and run `node server.js` as a non-root user. Secrets are never baked into images. Only `NEXT_PUBLIC_APP_URL` is passed as a build argument, because Next inlines it at build time.
-
-`.github/workflows/docker.yml` builds both images in CI, which catches a broken Dockerfile before it reaches the server.
-
-Full runbook: `apps/app/docs/DEPLOY.md`. It covers server setup, DNS, the first deploy, updates and rollback, backups and restore, logs, and a security checklist.
+Full runbook: `apps/app/docs/DEPLOY.md`.
 
 When changing deployment:
-- A new environment variable for the app has to go in three places: `deploy/docker-compose.yml` (the `app.environment` section), `deploy/.env.example`, and `apps/app/.env.example`.
-- A new public path served by the proxy must be added to the `Caddyfile`, and for the marketing site also to `KNOWN` in `src/proxy.ts`.
-- Never publish MongoDB's port, and never commit `deploy/.env` or `deploy/backups/`.
+- A new environment variable for the app goes in `.env.production` on the server and in `apps/app/.env.example`.
+- Ports must stay in step across `ecosystem.config.cjs`, `scripts/deploy.sh` and `deploy/nginx/quoteasily.conf`.
+- A new public path for the marketing site must also be added to `KNOWN` in `src/proxy.ts`.
 
 ## Repo conventions
 - `.github/workflows/app-ci.yml` runs the app's checks on changes under `apps/app/**`.

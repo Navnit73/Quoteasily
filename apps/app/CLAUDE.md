@@ -91,31 +91,22 @@ pnpm db:indexes   # sync Mongo indexes; run against production after deploys tha
 ## Environment
 See `.env.example`. Locally, `.env.local` is enough with only `MONGODB_URI` and `AUTH_SECRET` set.
 - No `RESEND_API_KEY`: emails are written to `.dev-mail/`.
-- No `S3_*`: uploads go to local disk via HMAC-signed URLs (`signUpload` in `lib/storage.ts`). The folder is `UPLOAD_DIR` in production (VPS volume) or `public/uploads/` in dev.
+- No `S3_*`: uploads go to local disk via HMAC-signed URLs (`signUpload` in `lib/storage.ts`). The folder is `UPLOAD_DIR` in production (`/var/www/quoteasily-uploads` on the VPS) or `public/uploads/` in dev.
 - The dev email outbox is active only in dev or when `DEV_FALLBACKS=1` (needed for local `next start`). **Never set `DEV_FALLBACKS` in production.**
 - Google login turns on automatically when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set.
 - Rate limiting uses Upstash when `UPSTASH_*` is set, otherwise memory.
 
-## Deployment (VPS with Docker Compose, not Vercel; full runbook in docs/DEPLOY.md)
-- The image is built from `apps/app/Dockerfile` with Next `output: "standalone"`; it runs `node server.js` on port 3000 as a non-root user. The compose stack and Caddy config live in `<repo>/deploy/`.
-- Release: on the server, run `./deploy/deploy.sh`. It pulls, builds, restarts and waits for `GET /api/health`, which returns `{ok}` after a Mongo ping.
-- Roll back: `git checkout <sha> && ./deploy/deploy.sh`.
-- **Build time vs runtime:**
-  - `NEXT_PUBLIC_APP_URL` is a build argument, because Next inlines it.
-  - Everything else is a runtime variable in `deploy/docker-compose.yml`, filled from `deploy/.env`.
-  - Never put secrets in the image or in a committed `.env`/`.env.production`, because standalone output copies those files into the build.
-- **Uploads on the VPS:** `UPLOAD_DIR=/data/uploads`, a named volume shared with Caddy, which serves `/uploads/*`. Files are written through `/api/upload/local` using HMAC-signed, 5-minute URLs. If `S3_*` is set, presigned bucket uploads are used instead. `lib/env.ts` decides which.
-- **MongoDB:** the `mongo` container, reached via `mongodb://…@mongo:27017/quoteeasily?authSource=admin`; never published to the internet. Indexes are created automatically on start (`autoIndex`). Backups come from `deploy/backup.sh` (nightly cron); copy them off the server.
-- Rate limiting is in-memory, which is correct for one container. If you ever scale beyond one app container, set `UPSTASH_*`.
-- **Production environment** (see `deploy/.env.example`):
-  - `AUTH_SECRET`
-  - `AUTH_URL` and `AUTH_COOKIE_DOMAIN=.quoteasily.com`, both derived from the domains
-  - `RESEND_API_KEY` and `EMAIL_FROM` (verified domain)
-  - optional `GOOGLE_*` (redirect URI `https://app.quoteasily.com/api/auth/callback/google`) and `S3_*`
-  - `DEV_FALLBACKS` stays unset.
-- A new runtime variable must be added to `deploy/docker-compose.yml` (`app.environment`), `deploy/.env.example`, and `.env.example` here.
-- The whole subdomain stays noindex (header plus metadata, and Caddy adds it to `/uploads`).
-- CI: `.github/workflows/app-ci.yml` runs typecheck, lint, test and build; `.github/workflows/docker.yml` builds the images.
+## Deployment (shared VPS with PM2 + nginx, no Docker; full runbook in docs/DEPLOY.md)
+- Runs as PM2 process `quoteasily-app` (`<repo>/ecosystem.config.cjs`) on 127.0.0.1:3021 from `.next/standalone`, behind nginx, on a VPS shared with other sites. Never change anything that could affect them.
+- Release: push to `main`. `.github/workflows/deploy.yml` runs this app's CI, then `scripts/deploy.sh` on the server (build, PM2 reload, `GET /api/health`, automatic rollback). Manual: `bash scripts/deploy.sh [ref]` as `deploy` in `~/apps/quoteasily`.
+- **Build time vs runtime:** `NEXT_PUBLIC_APP_URL` is inlined at build, so the deploy script sources `.env.production` before `pnpm build`. Everything else is read at runtime from the same file through PM2. Never commit an `.env.production`.
+- **Uploads:** `UPLOAD_DIR=/var/www/quoteasily-uploads`, written through `/api/upload/local` (HMAC-signed, 5-minute URLs) and served by nginx at `/uploads/*`. If `S3_*` is set, presigned bucket uploads are used instead. `lib/env.ts` decides which.
+- **MongoDB:** Atlas (`MONGODB_URI`). The server IP must be on the Atlas network access list. Indexes are created automatically on start (`autoIndex`).
+- One app process only: background jobs run in-process and rate limiting is in-memory. If you ever run more, set `UPSTASH_*` and `JOBS_DISABLED=1` on the extras.
+- **Production environment** (`.env.production` on the server): `AUTH_SECRET`, `AUTH_URL`, `AUTH_COOKIE_DOMAIN=.quoteasily.com`, `NEXT_PUBLIC_APP_URL`, `MONGODB_URI`, `RESEND_API_KEY`, `EMAIL_FROM`, `UPLOAD_DIR`, optional `GOOGLE_*` (redirect URI `https://app.quoteasily.com/api/auth/callback/google`) and `S3_*`. `DEV_FALLBACKS` stays unset (the deploy script refuses it).
+- A new runtime variable goes in `.env.production` on the server and in `.env.example` here.
+- The whole subdomain stays noindex (header plus metadata, and nginx adds it to `/uploads`).
+- CI: `.github/workflows/app-ci.yml` runs typecheck, lint, test and build; `deploy.yml` reuses it before deploying.
 
 ## Roadmap status
 - **Phase 1 done:** auth, onboarding with trade packs, dashboard, customers, price book with CSV, quote builder, PDF in 3 layouts, send flows, public page with accept and decline.
